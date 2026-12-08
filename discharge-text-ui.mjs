@@ -85,8 +85,10 @@ export function createSafeDischargeIsland({
   if(!a?.width||!a?.height||!b?.width||!b?.height)return null;
   const compact={transform:'translate3d('+(a.left-b.left)+'px,'+(a.top-b.top)+'px,0) scale('+
     Math.max(.07,Math.min(1,a.width/b.width))+','+
-    Math.max(.07,Math.min(1,a.height/b.height))+')',opacity:.25,borderRadius:'999px'};
-  return [compact,{transform:'translate3d(0,0,0) scale(1,1)',opacity:1,borderRadius:'22px'}];
+    Math.max(.07,Math.min(1,a.height/b.height))+')',
+    transformOrigin:'top left',opacity:.25,borderRadius:'999px'};
+  return [compact,{transform:'translate3d(0,0,0) scale(1,1)',
+    transformOrigin:'top left',opacity:1,borderRadius:'22px'}];
  }
  function animate(reverse,done){
   if(!motionAllowed()||typeof dialog.animate!=='function')return false;

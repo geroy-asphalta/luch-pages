@@ -1,9 +1,5 @@
 /* Discharge island v2: opt-in style only, never touches the calendar grid.
    Placed before Clinical Glass regression sections for independent testing. */
-.filters #discharge-text-open[aria-expanded="true"]{
- border-radius:999px;background-color:var(--glass-control-hover);
- border-color:var(--glass-stroke-hover);box-shadow:var(--glass-shadow-hover)
-}
 .discharge-text-dialog.luch-discharge-island{
  position:fixed;inset:auto;margin:0;
  max-width:calc(100vw - 20px);
