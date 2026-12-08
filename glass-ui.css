@@ -28,7 +28,7 @@ html[data-theme="dark"] .discharge-text-dialog.luch-discharge-island{
  }
 }
 
-/* Today's tasks · same 380/270ms origin-to-button morph as discharge.
+/* Today's tasks · quicker 320/230ms origin-to-button morph; same geometry as discharge.
    The existing floating task panel remains a single DOM element.
    No calendar grid transforms, no change to the trigger's border radius. */
 #today-tasks-popover.task-island-motion{

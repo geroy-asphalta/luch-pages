@@ -205,7 +205,7 @@ function visiblePatients(){
 }
 // Task list stays in the existing single floating element: never animate
 // calendar cells or replace the task actions. The optional WAAPI morph uses
-// the SAME geometry, durations and easing as the discharge island.
+// the SAME geometry and easing as discharge, but a little faster to feel equally responsive.
 // Legacy CSS fade remains the fallback for older browsers/reduced motion.
 let taskMorph=null,taskMorphTimer=null,taskMorphEpoch=0,taskMorphClosing=false;
 const taskMorphAvailable=()=>{
@@ -254,7 +254,7 @@ function animateTaskMorph(reverse,finished){
   transformOrigin:'top left',opacity:.25,borderRadius:'999px'};
  const full={transform:'translate3d(0,0,0) scale(1,1)',
   transformOrigin:'top left',opacity:1,borderRadius:'22px'};
- const duration=reverse?270:380;
+ const duration=reverse?230:320;
  let motion;
  try{motion=popup.animate(reverse?[full,compact]:[compact,full],{
   duration,easing:reverse?'cubic-bezier(.4,0,.7,1)':'cubic-bezier(.18,1,.28,1)',fill:'both'
