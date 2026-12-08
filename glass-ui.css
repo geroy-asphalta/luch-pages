@@ -1,3 +1,37 @@
+/* Discharge island v2: opt-in style only, never touches the calendar grid.
+   Placed before Clinical Glass regression sections for independent testing. */
+.filters #discharge-text-open[aria-expanded="true"]{
+ border-radius:999px;background-color:var(--glass-control-hover);
+ border-color:var(--glass-stroke-hover);box-shadow:var(--glass-shadow-hover)
+}
+.discharge-text-dialog.luch-discharge-island{
+ position:fixed;inset:auto;margin:0;
+ max-width:calc(100vw - 20px);
+ overflow:auto;overscroll-behavior:contain;
+ z-index:1400;border-radius:22px;
+ background:var(--glass-floating);border:1px solid var(--glass-stroke);
+ box-shadow:0 23px 65px rgba(17,48,65,.27),inset 0 1px 0 var(--glass-top);
+ -webkit-backdrop-filter:blur(16px) saturate(1.2);
+ backdrop-filter:blur(16px) saturate(1.2)
+}
+html[data-theme="dark"] .discharge-text-dialog.luch-discharge-island{
+ background:var(--glass-floating);border-color:var(--glass-stroke);
+ box-shadow:0 24px 70px rgba(0,0,0,.60),inset 0 1px 0 var(--glass-top)
+}
+@media(max-width:700px){
+ .discharge-text-dialog.luch-discharge-island{padding:14px 15px}
+ .discharge-text-dialog.luch-discharge-island textarea{min-height:145px;max-height:28dvh}
+}
+@media(prefers-reduced-motion:reduce){
+ .discharge-text-dialog.luch-discharge-island{animation:none!important;transition:none!important}
+}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active),(prefers-contrast:more){
+ .discharge-text-dialog.luch-discharge-island{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  background:var(--glass-floating);border-color:currentColor
+ }
+}
+
 /* ЛУЧ Glass — an additive presentation layer. The original calendar grid,
    widths, status semantics and native drawer motion are never overridden. */
 :root{
