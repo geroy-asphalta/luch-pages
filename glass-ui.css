@@ -1,3 +1,14 @@
+/* Compact footer version, never a separate informational card.
+   Its source version matches the prototype version documented in README. */
+.sidebar .sidebar-version{
+ margin-top:auto;padding:6px 0 2px;text-align:center;
+ font-size:10px;font-weight:500;line-height:1.2;letter-spacing:.04em;
+ color:#93a3a6;opacity:.67;white-space:nowrap;user-select:none
+}
+@media(max-width:700px){
+ .sidebar .sidebar-version{display:none!important}
+}
+
 /* Discharge island v2: opt-in style only, never touches the calendar grid.
    Placed before Clinical Glass regression sections for independent testing. */
 .discharge-text-dialog.luch-discharge-island{
@@ -507,8 +518,8 @@ html[data-theme="dark"] .sidebar.sidebar-glass-ready{
 .sidebar.sidebar-glass-ready .glass-nav-indicator{
  width:calc(100% - 26px)!important
 }
-.sidebar.sidebar-glass-ready:not([data-expanded="true"]) .sidebar-note{display:none}
-.sidebar.sidebar-glass-ready[data-expanded="true"] .sidebar-note{
+.sidebar.sidebar-glass-ready:not([data-expanded="true"]) .sidebar-version{display:none}
+.sidebar.sidebar-glass-ready[data-expanded="true"] .sidebar-version{
  animation:sidebar-glass-note-in 230ms var(--glass-ease) both
 }
 @keyframes sidebar-glass-note-in{
@@ -1347,16 +1358,7 @@ html[data-theme="dark"] .sidebar.sidebar-glass-ready{
 .sidebar .nav.active{color:#236c52}
 html[data-theme="dark"] .sidebar .nav{color:#b9ced0}
 html[data-theme="dark"] .sidebar .nav.active{color:#a7e7c9}
-.sidebar .sidebar-note{
- background:#edf3ef;
- color:#647a78;
- border:1px solid rgba(124,157,141,.12)
-}
-html[data-theme="dark"] .sidebar .sidebar-note{
- background:#293a3b;
- color:#bdccca;
- border-color:rgba(152,190,179,.16)
-}
+html[data-theme="dark"] .sidebar .sidebar-version{color:#a7bac0;opacity:.56}
 /* The slab keeps its current dimensions; only depth, contrast and trim change. */
 .workspace[data-panel="calendar"]{
  background-color:var(--clinical-surface);
