@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="./style.css?v=1.62">
 <link rel="stylesheet" href="./catalog-ui.css?v=3">
 <link rel="stylesheet" href="./theme-dark.css?v=4">
-<link rel="stylesheet" href="./glass-ui.css?v=28">
+<link rel="stylesheet" href="./glass-ui.css?v=29">
 <link rel="stylesheet" href="./mobile-week.css?v=21">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
@@ -68,7 +68,7 @@
 <div class="toolbar">
  <div class="filters"><button id="calendar-add-patient" type="button" class="action-with-icon" data-tooltip="Добавить пациента" aria-label="Добавить пациента">
   <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7.3" r="3.2"/><path d="M3.4 20v-2a5.6 5.6 0 0 1 11.2 0v2"/><path d="M18.5 10.5v8M14.5 14.5h8"/></svg></span><span class="calendar-active-count" id="calendar-active-count" aria-hidden="true">0</span>
- </button><button id="discharge-text-open" type="button" class="action-with-icon" data-tooltip="Список выписок на следующую неделю" aria-label="Сформировать список выписок на неделю">
+ </button><button id="discharge-text-open" type="button" class="action-with-icon" aria-haspopup="dialog" aria-controls="discharge-text-dialog" aria-expanded="false" data-tooltip="Список выписок на следующую неделю" aria-label="Сформировать список выписок на неделю">
   <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/><path d="M14 3v3h5"/></svg></span>
  </button><select id="filter" aria-label="Установка"><option value="">Все установки</option></select><span class="count" id="selected-count">Выберите ячейки</span><button id="clear-selected" type="button" class="clear-selection hidden">Снять выделение</button></div>
  <div class="stats" id="stats" data-panel="calendar"></div>
@@ -466,5 +466,5 @@
  <p class="mobile-actions-footnote">Изменения расписания не являются клиническим подтверждением проведения процедур.</p>
 </dialog>
 <div role="status" aria-live="polite" id="toast" class="toast"></div>
-<script type="module" src="./app.mjs?v=1.109"></script>
+<script type="module" src="./app.mjs?v=1.110"></script>
 </body></html>

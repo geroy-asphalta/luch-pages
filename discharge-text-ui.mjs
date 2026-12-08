@@ -3,7 +3,7 @@
 import {addDays,weekBounds} from './planner.mjs';
 import {localToday} from './course-progress.mjs';
 import {dischargeTextReport,nextDischargeWeekStart} from './discharge-text-report.mjs';
-import {createDialogZoomMotion} from './dialog-zoom-motion.mjs?v=1';
+import {createDischargeIslandMotion} from './discharge-island-motion.mjs?v=1';
 const el=id=>document.getElementById(id);
 const shortDate=date=>date.slice(8,10)+'.'+date.slice(5,7);
 
@@ -13,7 +13,7 @@ export function setupDischargeTextReportUI({
  doc=typeof document!=='undefined'?document:null
 }){
  const dialog=el('discharge-text-dialog');
- const zoom=createDialogZoomMotion({dialog,button:el('discharge-text-open')});
+ const island=createDischargeIslandMotion({dialog,button:el('discharge-text-open'),doc});
  const dateInput=el('discharge-text-date');
  const weekLabel=el('discharge-text-week-label');
  const output=el('discharge-text-output');
@@ -44,15 +44,16 @@ export function setupDischargeTextReportUI({
   selectedWeek=week.start;
   render();
  }
- function showDialog(){zoom.open();}
+ function showDialog(){island.open();}
  function open(){
+  if(island.isOpen){close();return;}
   const next=nextDischargeWeekStart(getToday());
   if(!next){notice('Не удалось определить следующую неделю.');return;}
   selectedWeek=next;
   render();
   showDialog();
  }
- function close(){zoom.close();}
+ function close(){island.close();}
  function selectAll(){output.focus();output.select();}
  async function copy(){
   if(!generated){notice('Нет текста для копирования.');return;}
@@ -91,6 +92,6 @@ export function setupDischargeTextReportUI({
  el('discharge-text-default').addEventListener('click',()=>setWeek(nextDischargeWeekStart(getToday())));
  dateInput.addEventListener('change',()=>setWeek(dateInput.value));
  copyButton.addEventListener('click',copy);
- // Native Escape/backdrop closing is handled by the same reversible zoom.
+ // Island handles outside clicks, Escape and reversible shrink-to-trigger motion.
  return {open,render,close,copyNextWeek};
 }

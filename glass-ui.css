@@ -1,5 +1,76 @@
 /* ЛУЧ Glass — an additive presentation layer. The original calendar grid,
    widths, status semantics and native drawer motion are never overridden. */
+
+/* Weekly discharge list · anchored Liquid Glass island, like today's tasks.
+   The report remains a single read-only view; only its presentation changes.
+   Do not animate calendar cells or frozen columns. */
+.filters #discharge-text-open{
+ border-radius:999px;
+ transition:border-color 180ms var(--glass-ease),background-color 180ms var(--glass-ease),
+  box-shadow 180ms var(--glass-ease),transform 180ms var(--glass-ease);
+}
+.filters #discharge-text-open.discharge-island-active{
+ background:var(--glass-control-hover);
+ border-color:var(--glass-stroke-hover);
+ box-shadow:0 6px 19px rgba(34,107,137,.16),inset 0 1px 0 var(--glass-top);
+}
+.discharge-text-dialog.discharge-island{
+ position:fixed;inset:auto;margin:0;
+ width:min(520px,calc(100vw - 20px));
+ max-width:calc(100vw - 20px);
+ max-height:calc(100dvh - 20px);
+ z-index:1400;overflow-y:auto;overscroll-behavior:contain;
+ border:1px solid var(--glass-stroke);
+ border-radius:22px;
+ background:var(--glass-floating);
+ color:inherit;
+ box-shadow:0 20px 55px rgba(22,51,70,.23),
+  0 3px 14px rgba(48,120,143,.10),inset 0 1px 0 var(--glass-top);
+ -webkit-backdrop-filter:blur(20px) saturate(1.2);
+ backdrop-filter:blur(20px) saturate(1.2);
+}
+.discharge-text-dialog.discharge-island:is(.discharge-island-opening,.discharge-island-closing){
+ will-change:transform,opacity,border-radius;
+ transform-origin:top left;
+}
+.discharge-text-dialog.discharge-island .issue-dialog-header{
+ margin-bottom:5px;
+}
+.discharge-text-dialog.discharge-island .discharge-text-week-nav{
+ border-radius:15px;
+}
+html[data-theme="dark"] .discharge-text-dialog.discharge-island{
+ background:var(--glass-floating);
+ color:#e8f1f6;
+ border-color:var(--glass-stroke);
+ box-shadow:0 22px 65px rgba(0,0,0,.60),inset 0 1px 0 var(--glass-top);
+}
+@media(max-width:700px){
+ .discharge-text-dialog.discharge-island{
+  padding:15px 16px;
+  border-radius:20px;
+ }
+ .discharge-text-dialog.discharge-island .discharge-text-week-nav{
+  padding:8px;gap:6px;
+ }
+ .discharge-text-dialog.discharge-island textarea{
+  min-height:130px;max-height:28dvh;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .filters #discharge-text-open{transition:none!important}
+ .discharge-text-dialog.discharge-island{
+  transition:none!important;animation:none!important;
+ }
+}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active),(prefers-contrast:more){
+ .discharge-text-dialog.discharge-island{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  background:var(--glass-floating);box-shadow:0 12px 32px rgba(0,0,0,.22)
+ }
+}
+
+
 :root{
  --glass-control:rgba(248,251,253,.88);
  --glass-control-hover:rgba(255,255,255,.96);
