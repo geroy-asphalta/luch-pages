@@ -28,6 +28,28 @@ html[data-theme="dark"] .discharge-text-dialog.luch-discharge-island{
  }
 }
 
+/* Today's tasks · same 380/270ms origin-to-button morph as discharge.
+   The existing floating task panel remains a single DOM element.
+   No calendar grid transforms, no change to the trigger's border radius. */
+#today-tasks-popover.task-island-motion{
+ transform:none;
+ transition:none!important;
+ border-radius:22px;
+ box-shadow:0 23px 65px rgba(17,48,65,.27),inset 0 1px 0 var(--glass-top);
+}
+#today-tasks-popover.task-island-motion.motion-open{
+ opacity:1;visibility:visible;pointer-events:auto;
+}
+#today-tasks-popover.task-island-motion:not(.motion-open){
+ opacity:0;visibility:hidden;pointer-events:none;
+}
+html[data-theme="dark"] #today-tasks-popover.task-island-motion{
+ box-shadow:0 24px 70px rgba(0,0,0,.60),inset 0 1px 0 var(--glass-top)
+}
+@media(prefers-reduced-motion:reduce){
+ #today-tasks-popover.task-island-motion{transition:none!important}
+}
+
 /* ЛУЧ Glass — an additive presentation layer. The original calendar grid,
    widths, status semantics and native drawer motion are never overridden. */
 :root{

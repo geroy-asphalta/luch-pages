@@ -203,9 +203,21 @@ function visiblePatients(){
  return state.patients.filter(p=>visibleCourse(p)&&(!filter||dates.some(d=>machineAt(p,state,d)===filter)))
   .sort((a,b)=>comparePatientEntries({...a,name:names.get(a.personId)||a.name},{...b,name:names.get(b.personId)||b.name},patientSort,positions));
 }
-// Position the single task list outside the clipped calendar workspace.
-// Keep the popup mounted while its 180ms fade-out runs. A hidden popup
-// is inert for mouse, touch and keyboard; no extra task list is created.
+// Task list stays in the existing single floating element: never animate
+// calendar cells or replace the task actions. The optional WAAPI morph uses
+// the SAME geometry, durations and easing as the discharge island.
+// Legacy CSS fade remains the fallback for older browsers/reduced motion.
+let taskMorph=null,taskMorphTimer=null,taskMorphEpoch=0,taskMorphClosing=false;
+const taskMorphAvailable=()=>{
+ try{return typeof el('today-tasks-popover').animate==='function'&&
+  !window.matchMedia('(prefers-reduced-motion: reduce)').matches;}
+ catch{return false;}
+};
+function stopTaskMorph(){
+ ++taskMorphEpoch;
+ if(taskMorphTimer!==null){clearTimeout(taskMorphTimer);taskMorphTimer=null;}
+ if(taskMorph){try{taskMorph.cancel();}catch{}taskMorph=null;}
+}
 function setTodayTasksPopoverVisible(visible){
  const popup=el('today-tasks-popover');
  popup.classList.remove('hidden'); // only used as the initial no-flash state
@@ -214,18 +226,77 @@ function setTodayTasksPopoverVisible(visible){
  popup.setAttribute('aria-hidden',String(!visible));
 }
 function positionTodayTasksPopover(){
- if(!taskPanelOpen||view!=='calendar')return;
+ if(!taskPanelOpen||view!=='calendar'||taskMorph||taskMorphClosing)return;
  const trigger=el('stats').querySelector('[data-task-collapse]');
  const popup=el('today-tasks-popover');
  if(!trigger||!popup.classList.contains('motion-open'))return;
  const rect=trigger.getBoundingClientRect(),padding=10;
- const width=Math.min(360,Math.max(0,window.innerWidth-2*padding));
+ const width=Math.min(360,Math.max(1,window.innerWidth-2*padding));
+ popup.style.width=width+'px';
+ popup.style.maxHeight=Math.max(80,window.innerHeight-2*padding)+'px';
+ const h=Math.min(popup.getBoundingClientRect().height,window.innerHeight-2*padding);
  const left=Math.max(padding,Math.min(rect.left+(rect.width-width)/2,window.innerWidth-width-padding));
- const top=Math.max(padding,rect.bottom+8);
+ const below=rect.bottom+8,above=rect.top-h-8;
+ const top=Math.max(padding,Math.min(window.innerHeight-h-padding,
+  below+h<=window.innerHeight-padding?below:above>=padding?above:below));
  popup.style.left=left+'px';
  popup.style.top=top+'px';
- popup.style.width=width+'px';
- popup.style.maxHeight=Math.max(120,window.innerHeight-top-padding)+'px';
+}
+function animateTaskMorph(reverse,finished){
+ if(!taskMorphAvailable())return false;
+ const popup=el('today-tasks-popover');
+ const trigger=el('stats').querySelector('[data-task-collapse]');
+ const a=trigger?.getBoundingClientRect?.(),b=popup?.getBoundingClientRect?.();
+ if(!a?.width||!a?.height||!b?.width||!b?.height)return false;
+ const compact={transform:'translate3d('+(a.left-b.left)+'px,'+(a.top-b.top)+'px,0) scale('+
+  Math.max(.07,Math.min(1,a.width/b.width))+','+
+  Math.max(.07,Math.min(1,a.height/b.height))+')',
+  transformOrigin:'top left',opacity:.25,borderRadius:'999px'};
+ const full={transform:'translate3d(0,0,0) scale(1,1)',
+  transformOrigin:'top left',opacity:1,borderRadius:'22px'};
+ const duration=reverse?270:380;
+ let motion;
+ try{motion=popup.animate(reverse?[full,compact]:[compact,full],{
+  duration,easing:reverse?'cubic-bezier(.4,0,.7,1)':'cubic-bezier(.18,1,.28,1)',fill:'both'
+ });}catch{return false;}
+ if(!motion)return false;
+ taskMorph=motion;const epoch=++taskMorphEpoch;
+ const done=()=>{
+  if(epoch!==taskMorphEpoch)return;
+  stopTaskMorph();finished();
+ };
+ motion.finished?.then(done,()=>{});
+ taskMorphTimer=setTimeout(done,duration+100);
+ return true;
+}
+function openTodayTasksPopover(){
+ if(taskMorphClosing)return;
+ stopTaskMorph();
+ const popup=el('today-tasks-popover');
+ const useMorph=taskMorphAvailable();
+ popup.classList.toggle('task-island-motion',useMorph);
+ taskPanelOpen=true;renderStats();
+ if(useMorph&&!animateTaskMorph(false,()=>positionTodayTasksPopover())){
+  popup.classList.remove('task-island-motion'); // legacy fade fallback
+ }
+}
+function closeTodayTasksPopover({restoreFocus=false}={}){
+ if(!taskPanelOpen||taskMorphClosing)return;
+ stopTaskMorph();
+ const popup=el('today-tasks-popover');
+ const complete=()=>{
+  taskMorphClosing=false;taskPanelOpen=false;
+  popup.style.removeProperty('pointer-events');
+  renderStats();
+  if(restoreFocus)el('stats').querySelector('[data-task-collapse]')?.focus({preventScroll:true});
+ };
+ if(popup.classList.contains('task-island-motion')&&taskMorphAvailable()){
+  taskMorphClosing=true;
+  popup.inert=true;popup.style.pointerEvents='none';
+  if(animateTaskMorph(true,complete))return;
+  taskMorphClosing=false;
+ }
+ complete();
 }
 
 function renderStats(){
@@ -565,7 +636,9 @@ function renderJournal(){
 function setView(next){
  view=next;
  if(next!=='calendar'&&taskPanelOpen){
+  stopTaskMorph();taskMorphClosing=false;
   taskPanelOpen=false;
+  el('today-tasks-popover').style.removeProperty('pointer-events');
   el('stats').querySelector('[data-task-collapse]')?.setAttribute('aria-expanded','false');
  }
  setTodayTasksPopoverVisible(next==='calendar'&&taskPanelOpen);
@@ -604,9 +677,8 @@ const machineFilterUI=setupMachineFilterGlass(el('filter'));
 function onTodayTasksClick(event){
  const collapse=event.target.closest('[data-task-collapse]');
  if(collapse){
-  taskPanelOpen=!taskPanelOpen;
-  renderStats();
-  el('stats').querySelector('[data-task-collapse]')?.focus({preventScroll:true});
+  if(taskPanelOpen)closeTodayTasksPopover({restoreFocus:true});
+  else openTodayTasksPopover();
   return;
  }
  const showDone=event.target.closest('[data-task-completed]');
@@ -649,12 +721,12 @@ for(const host of [el('stats'),el('today-tasks-popover')]){
 }
 document.addEventListener('pointerdown',event=>{
  if(!taskPanelOpen||el('stats').contains(event.target)||el('today-tasks-popover').contains(event.target))return;
- taskPanelOpen=false;renderStats();
+ closeTodayTasksPopover();
 });
 document.addEventListener('keydown',event=>{
  if(event.key!=='Escape'||!taskPanelOpen)return;
- taskPanelOpen=false;renderStats();
- el('stats').querySelector('[data-task-collapse]')?.focus({preventScroll:true});
+ event.preventDefault();
+ closeTodayTasksPopover({restoreFocus:true});
 });
 window.addEventListener('resize',positionTodayTasksPopover);
 document.addEventListener('scroll',positionTodayTasksPopover,true);
