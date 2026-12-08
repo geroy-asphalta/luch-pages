@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="./style.css?v=1.62">
 <link rel="stylesheet" href="./catalog-ui.css?v=3">
 <link rel="stylesheet" href="./theme-dark.css?v=4">
-<link rel="stylesheet" href="./glass-ui.css?v=33">
+<link rel="stylesheet" href="./glass-ui.css?v=34">
 <link rel="stylesheet" href="./mobile-week.css?v=21">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
@@ -365,19 +365,14 @@
   <h2 id="discharge-text-title">Список выписок</h2>
   <button id="discharge-text-close" type="button" class="issue-close" aria-label="Закрыть список выписок">×</button>
  </div>
- <p class="discharge-text-hint">Все пациенты, у которых последняя <b>запланированная</b> фракция приходится на выбранную неделю. Список не подтверждает проведение лечения или выписку.</p>
- <div class="discharge-text-week-nav" role="group" aria-label="Выбор недели выписок">
+ <p id="discharge-text-summary" class="discharge-text-summary" role="status" aria-live="polite"></p>
+ <div class="discharge-text-week-nav" role="group" aria-label="Переключение недели выписок">
   <button id="discharge-text-prev" type="button" aria-label="Предыдущая неделя" title="Предыдущая неделя">‹</button>
   <strong id="discharge-text-week-label" aria-live="polite"></strong>
   <button id="discharge-text-next" type="button" aria-label="Следующая неделя" title="Следующая неделя">›</button>
-  <label class="discharge-text-week-picker">Выбрать дату
-   <input type="date" id="discharge-text-date" aria-label="Дата в нужной неделе">
-  </label>
-  <button id="discharge-text-default" type="button" title="Вернуться к следующей неделе">Следующая неделя</button>
  </div>
- <p id="discharge-text-summary" class="discharge-text-summary" role="status" aria-live="polite"></p>
  <label class="discharge-text-output-label" for="discharge-text-output">Готовый текст</label>
- <textarea id="discharge-text-output" rows="9" readonly spellcheck="false" aria-label="Текст списка выписок для копирования"></textarea>
+ <textarea id="discharge-text-output" rows="6" readonly spellcheck="false" aria-label="Текст списка выписок для копирования"></textarea>
  <div class="discharge-text-copy-actions">
   <button id="discharge-text-copy" type="button" class="discharge-text-copy-button" aria-label="Скопировать список выписок" title="Скопировать текст">
    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -466,5 +461,5 @@
  <p class="mobile-actions-footnote">Изменения расписания не являются клиническим подтверждением проведения процедур.</p>
 </dialog>
 <div role="status" aria-live="polite" id="toast" class="toast"></div>
-<script type="module" src="./app.mjs?v=1.114"></script>
+<script type="module" src="./app.mjs?v=1.115"></script>
 </body></html>

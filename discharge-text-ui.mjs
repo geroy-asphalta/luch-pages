@@ -2,7 +2,7 @@
 // the chosen Monday–Sunday week; independent of actual discharge confirmation.
 import {addDays,weekBounds} from './planner.mjs';
 import {localToday} from './course-progress.mjs';
-import {dischargeTextReport,nextDischargeWeekStart} from './discharge-text-report.mjs';
+import {dischargeTextReport,nextDischargeWeekStart} from './discharge-text-report.mjs?v=2';
 import {createDialogZoomMotion} from './dialog-zoom-motion.mjs?v=1';
 const el=id=>document.getElementById(id);
 const shortDate=date=>date.slice(8,10)+'.'+date.slice(5,7);
@@ -147,33 +147,30 @@ export function setupDischargeTextReportUI({
  const dialog=el('discharge-text-dialog');
  const zoom=createDialogZoomMotion({dialog,button:el('discharge-text-open')});
  const island=createSafeDischargeIsland({dialog,button:el('discharge-text-open'),doc});
- const dateInput=el('discharge-text-date');
  const weekLabel=el('discharge-text-week-label');
  const output=el('discharge-text-output');
  const summary=el('discharge-text-summary');
  const copyButton=el('discharge-text-copy');
- let selectedWeek='',generated='';
+ let selectedWeek='',generated='',readyPeopleCount=0;
  function render(){
   const result=dischargeTextReport(getState(),{weekStart:selectedWeek});
   generated=result.text||'';
+  readyPeopleCount=result.people||0;
   output.value=generated;
-  copyButton.disabled=!generated;
+  copyButton.disabled=readyPeopleCount===0;
   if(result.error){
    summary.textContent=result.error;
    weekLabel.textContent='Выбери неделю';
    return;
   }
   selectedWeek=result.weekStart;
-  dateInput.value=selectedWeek;
   weekLabel.textContent=shortDate(result.weekStart)+' – '+shortDate(result.weekEnd)+'.'+
    result.weekEnd.slice(0,4);
-  summary.textContent=result.dates?
-   'Дат: '+result.dates+' · Пациентов: '+result.people+' · Плановые последние фракции':
-   'На выбранной неделе нет пациентов с запланированной последней фракцией.';
+  summary.textContent='Выписных пациентов: '+result.people;
  }
  function setWeek(date){
   const week=weekBounds(date);
-  if(!week){notice('Выбери корректную дату недели.');dateInput.value=selectedWeek;return;}
+  if(!week){notice('Не удалось определить неделю выписок.');return;}
   selectedWeek=week.start;
   render();
  }
@@ -189,7 +186,7 @@ export function setupDischargeTextReportUI({
  function close(){if(!island.close())zoom.close();}
  function selectAll(){output.focus();output.select();}
  async function copy(){
-  if(!generated){notice('Нет текста для копирования.');return;}
+  if(!readyPeopleCount){notice('Нет пациентов для копирования.');return;}
   try{
    if(clipboard?.writeText){
     await clipboard.writeText(generated);
@@ -211,7 +208,7 @@ export function setupDischargeTextReportUI({
   if(!next){notice('Не удалось определить следующую неделю.');return false;}
   selectedWeek=next;
   render();
-  if(!generated){
+  if(!readyPeopleCount){
    notice('На следующей неделе нет запланированных выписок.');
    return false;
   }
@@ -222,8 +219,6 @@ export function setupDischargeTextReportUI({
  el('discharge-text-close').addEventListener('click',close);
  el('discharge-text-prev').addEventListener('click',()=>setWeek(addDays(selectedWeek,-7)));
  el('discharge-text-next').addEventListener('click',()=>setWeek(addDays(selectedWeek,7)));
- el('discharge-text-default').addEventListener('click',()=>setWeek(nextDischargeWeekStart(getToday())));
- dateInput.addEventListener('change',()=>setWeek(dateInput.value));
  copyButton.addEventListener('click',copy);
  // The native zoom remains the fallback if the optional island is unsupported.
  return {open,render,close,copyNextWeek};

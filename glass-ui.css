@@ -61,6 +61,51 @@ html[data-theme="dark"] #today-tasks-popover.task-island-motion{
  #today-tasks-popover.task-island-motion{transition:none!important}
 }
 
+/* Compact weekly discharge report: one row, arrows beside the date.
+   Scoped to the dialog; its island morph, calendar and grid remain unchanged. */
+#discharge-text-dialog .discharge-text-summary{
+ min-height:0;margin:3px 0 10px;
+ font-size:11px;font-weight:600;line-height:1.35;
+ color:inherit;opacity:.72
+}
+#discharge-text-dialog .discharge-text-week-nav{
+ display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;
+ gap:4px;width:max-content;max-width:100%;
+ padding:3px;margin:0 auto 13px;
+ border:1px solid var(--glass-stroke);border-radius:999px;
+ background:var(--glass-control);box-shadow:inset 0 1px 0 var(--glass-top)
+}
+#discharge-text-dialog .discharge-text-week-nav button{
+ flex:0 0 30px;width:30px;height:30px;min-height:30px;
+ padding:0;display:grid;place-items:center;
+ border:1px solid transparent;border-radius:50%;
+ background:var(--glass-floating);color:inherit;
+ font-size:19px;font-weight:500;line-height:1;
+ box-shadow:0 1px 4px rgba(27,61,79,.09)
+}
+#discharge-text-dialog .discharge-text-week-nav button:is(:hover,:focus-visible){
+ background:var(--glass-control-hover);border-color:var(--glass-stroke-hover)
+}
+#discharge-text-dialog .discharge-text-week-nav strong{
+ flex:0 0 auto;min-width:0;padding:0 7px;
+ font-size:12px;font-weight:750;line-height:1.2;
+ color:inherit;white-space:nowrap;text-align:center
+}
+#discharge-text-dialog .discharge-text-output-label{
+ margin:0 0 7px
+}
+#discharge-text-dialog #discharge-text-output{
+ height:158px;min-height:140px;max-height:40dvh
+}
+@media(max-width:420px){
+ #discharge-text-dialog .discharge-text-week-nav{
+  gap:2px;margin-bottom:10px
+ }
+ #discharge-text-dialog .discharge-text-week-nav strong{
+  padding:0 5px;font-size:11px
+ }
+}
+
 /* ЛУЧ Glass — an additive presentation layer. The original calendar grid,
    widths, status semantics and native drawer motion are never overridden. */
 :root{

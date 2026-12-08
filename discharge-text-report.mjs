@@ -52,7 +52,9 @@ export function dischargeTextReport(state,{weekStart}={}){
   weekStart:week.start,weekEnd:week.end,rows,
   dates:rows.length,
   people:rows.reduce((total,row)=>total+row.people.length,0),
-  text:rows.map(row=>row.date.slice(8,10)+'.'+row.date.slice(5,7)+': '+
+  // Keep the copied text identical to the preview, including on empty weeks.
+  // Empty weeks are explicitly disabled by people count in the UI.
+  text:'Выписка:\n\n'+rows.map(row=>row.date.slice(8,10)+'.'+row.date.slice(5,7)+': '+
    row.people.join(', ')).join('\n')
  };
 }
