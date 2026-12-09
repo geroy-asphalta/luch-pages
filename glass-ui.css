@@ -1,3 +1,158 @@
+/* Two-step patient creation island. Lazy-loaded behavior; NO calendar grid changes.
+   Stage 1 is a narrow capsule, stage 2 expands to the full existing course form. */
+dialog.patient-create-island{
+ position:fixed;inset:clamp(16px,6vh,64px) 0 auto;
+ margin:0 auto;padding:0;
+ width:min(470px,calc(100vw - 24px));
+ max-width:calc(100vw - 24px);max-height:min(88dvh,840px);
+ border:1px solid var(--glass-stroke);border-radius:22px;
+ color:inherit;background:var(--glass-floating);
+ box-shadow:0 24px 75px rgba(17,48,65,.27),inset 0 1px 0 var(--glass-top);
+ -webkit-backdrop-filter:blur(20px) saturate(1.2);
+ backdrop-filter:blur(20px) saturate(1.2);
+ overflow:hidden;
+ transition:width 330ms cubic-bezier(.18,1,.28,1);
+}
+dialog.patient-create-island[open]{display:flex;flex-direction:column}
+dialog.patient-create-island.is-course{width:min(770px,calc(100vw - 24px))}
+dialog.patient-create-island::backdrop{
+ background:rgba(16,35,48,.20);
+ -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)
+}
+.patient-create-island-head{
+ display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+ padding:20px 22px 10px
+}
+.patient-create-kicker{
+ display:block;color:#469b92;font-size:10px;font-weight:800;
+ letter-spacing:.10em;margin-bottom:6px
+}
+.patient-create-island-heading h2{margin:0;color:inherit;font-size:20px;line-height:1.25}
+.patient-create-island-heading p{
+ margin:7px 0 0;color:inherit;opacity:.63;font-size:11px;line-height:1.5
+}
+.patient-create-close{
+ flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;
+ padding:0;border:1px solid var(--glass-stroke);border-radius:12px;
+ background:var(--glass-control);color:inherit;font-size:22px;line-height:1
+}
+.patient-create-close:hover{background:var(--glass-control-hover)}
+.patient-create-progress{
+ display:flex;align-items:center;gap:10px;
+ padding:8px 22px 15px;font-size:11px;color:inherit
+}
+.patient-create-progress>span:not(.patient-create-progress-line){
+ display:inline-flex;align-items:center;gap:7px;opacity:.55;
+ white-space:nowrap;transition:opacity 240ms ease
+}
+.patient-create-progress>span.is-current,.patient-create-progress>span.is-complete{opacity:1}
+.patient-create-progress b{
+ display:grid;place-items:center;flex:none;width:22px;height:22px;
+ border:1px solid var(--glass-stroke);border-radius:50%;
+ font-size:11px;font-weight:800;background:var(--glass-control)
+}
+.patient-create-progress .is-current b{
+ background:#358e82;color:white;border-color:#358e82
+}
+.patient-create-progress .is-complete b{
+ background:#dbf3e7;color:#287862;border-color:#a9d8bd
+}
+.patient-create-progress-line{
+ flex:1 1 36px;height:1px;background:var(--glass-stroke)
+}
+.patient-create-island-scroll{
+ overflow-y:auto;overscroll-behavior:contain;
+ min-height:0;scrollbar-gutter:stable;
+ padding:0 20px 20px;
+}
+.patient-create-island :is(.patient-create-person-step,.patient-create-course-step)>h3{
+ display:none
+}
+.patient-create-island .patient-form{
+ border:0;background:transparent;padding:4px 0 0;
+ grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;
+}
+.patient-create-island .patient-form label{color:inherit;opacity:.94}
+.patient-create-island .patient-form :is(input:not([type="checkbox"]),select,textarea){
+ border:1px solid var(--glass-stroke);
+ background:var(--glass-control);color:inherit;
+ border-radius:12px;min-height:39px;
+}
+.patient-create-island .patient-form textarea{resize:vertical}
+.patient-create-island .patient-form-actions{
+ position:sticky;bottom:0;z-index:2;
+ display:flex;align-items:center;justify-content:flex-end;gap:8px;
+ padding:12px 0 3px;margin-top:3px;
+ background:var(--glass-floating);
+}
+.patient-create-island .patient-form-actions button{
+ min-height:38px;border-radius:12px;padding:8px 14px;
+ font-size:12px;font-weight:750
+}
+.patient-create-island .patient-create-next{
+ background:#338578!important;border-color:#338578!important;color:#fff!important
+}
+.patient-create-island .patient-create-next:hover{background:#26786b!important}
+.patient-create-island .patient-create-person-step:not(.hidden),
+.patient-create-island .patient-create-course-step:not(.hidden){
+ animation:patient-create-content-enter 290ms cubic-bezier(.18,1,.28,1) both;
+}
+@keyframes patient-create-content-enter{
+ from{opacity:0;transform:translateX(12px)}
+ to{opacity:1;transform:translateX(0)}
+}
+.patient-create-discard{
+ margin:0 20px 16px;padding:12px 14px;
+ border:1px solid rgba(198,133,81,.24);border-radius:14px;
+ background:var(--glass-floating);color:inherit;
+ box-shadow:0 7px 24px rgba(0,0,0,.08)
+}
+.patient-create-discard b{font-size:12px}
+.patient-create-discard p{font-size:11px;opacity:.75;margin:5px 0 10px}
+.patient-create-discard-actions{display:flex;justify-content:flex-end;gap:7px}
+.patient-create-discard-actions button{
+ padding:8px 12px;border-radius:10px;
+ border:1px solid var(--glass-stroke);
+ background:var(--glass-control);color:inherit;font-size:11px
+}
+.patient-create-discard-actions [data-create-confirm-discard]{
+ border-color:rgba(202,114,97,.32);color:#ab5147
+}
+html[data-theme="dark"] dialog.patient-create-island{
+ background:var(--glass-floating);color:#e8f1f6;
+ box-shadow:0 28px 80px rgba(0,0,0,.67),inset 0 1px 0 var(--glass-top)
+}
+@media(max-width:700px){
+ dialog.patient-create-island,dialog.patient-create-island.is-course{
+  inset:auto 0 max(8px,env(safe-area-inset-bottom)) 0;
+  width:calc(100vw - 16px);max-width:calc(100vw - 16px);
+  max-height:min(87dvh,760px);border-radius:22px
+ }
+ .patient-create-island-head{padding:16px 16px 8px}
+ .patient-create-progress{padding:8px 16px 12px}
+ .patient-create-island-scroll{padding:0 14px 14px;scrollbar-gutter:auto}
+ .patient-create-island .patient-form{grid-template-columns:1fr;gap:12px}
+ .patient-create-island .patient-form .wide,
+ .patient-create-island .patient-form label.wide{grid-column:1}
+ .patient-create-island .patient-form-actions{flex-wrap:wrap}
+ .patient-create-island .patient-form-actions button{flex:1}
+ .patient-create-island-heading h2{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){
+ dialog.patient-create-island{transition:none!important}
+ .patient-create-island :is(.patient-create-person-step,.patient-create-course-step){
+  animation:none!important
+ }
+}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active),(prefers-contrast:more){
+ dialog.patient-create-island{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important
+ }
+ dialog.patient-create-island::backdrop{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important
+ }
+}
+
 /* Compact footer version, never a separate informational card.
    Its source version matches the prototype version documented in README. */
 .sidebar .sidebar-version{

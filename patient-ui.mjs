@@ -357,7 +357,7 @@ export function wireCtv(form,{existing=false,getState=()=>null}={}){
 }
 
 export function createPatientUI({getState,commitState,renderApp,notice,onDischargeRequest=()=>{},onOpenCard=()=>{},getSort=()=> 'order',onSortChange=()=>{},onPersonCreated=()=>{}}){
- let selectedId=null,editor=null,pending=null,search='',statusFilter='all';
+ let selectedId=null,editor=null,pending=null,search='',statusFilter='all',createIsland=null,createIslandLoading=null;
  const people=()=>getState().people||[];
  const selected=()=>people().find(p=>p.id===selectedId);
  function closeEditor(){
@@ -464,14 +464,15 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
    if(selectedId&&!people().some(p=>p.id===selectedId))selectedId=null;
    personRows();detail();
  }
- function personForm(p){
+ function personForm(p,{wizard=false}={}){
    const eln=p?.eln||'';
-   return '<h3>'+(p?'Редактирование пациента':'Новый пациент')+'</h3><form id="patient-person-form" class="patient-form">'+
+   return '<h3>'+(p?'Редактирование пациента':'Новый пациент')+'</h3><form id="'+(wizard?'patient-create-person-form':'patient-person-form')+'" class="patient-form">'+
     '<label>ФИО <input name="name" value="'+esc(p?.name||'')+'" required maxlength="100"></label>'+
     '<label>ЭЛН <select name="eln" class="eln-select '+elnClass(eln)+'">'+opts([['','Не выбрано'],['Да','Да'],['Нет','Нет']],eln)+'</select></label>'+
     '<label>Телефон <input name="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="+7 (999) 123-45-67" value="'+esc(formatPhoneRU(p?.phone||''))+'" maxlength="18"></label>'+
     '<label class="wide">Примечания <textarea name="notes" maxlength="500" rows="3">'+esc(p?.notes||'')+'</textarea></label>'+
-    '<div class="patient-form-actions"><button type="submit" class="primary">Сохранить</button><button type="button" id="patient-edit-cancel">Отмена</button></div>'+
+    (wizard?'<div class="patient-form-actions patient-create-form-actions"><button type="button" class="primary" data-create-person-save>Сохранить</button><button type="button" class="patient-create-next" data-create-next>Далее →</button><button type="button" data-create-cancel>Отмена</button></div>':
+     '<div class="patient-form-actions"><button type="submit" class="primary">Сохранить</button><button type="button" id="patient-edit-cancel">Отмена</button></div>')+
     '</form>';
  }
  function personInlineForm(p){
@@ -489,14 +490,14 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
     '<label class="full">Примечание<textarea name="notes" maxlength="500" rows="2">'+esc(p.notes||'')+'</textarea></label>'+
     '</div></form>';
  }
- function courseForm(c,person){
+ function courseForm(c,person,{wizard=false}={}){
    const d=c||{courseName:'Курс '+(coursesFor(getState(),person.id).length+1),diagnosis:'',ctv:'',machine:'Halcyon-kV',start:'',total:20,dose:null,sod:null,displayDose:false,treatmentType:'ЛТ',status:'planned',notes:''};
    const dose=fieldText(d,'rod');
    const sod=fieldText(d,'sod');
    const currentName=c?currentCtvName(getState(),c):'';
    const renamedNote=c&&currentName!==d.ctv?
     '<small class="muted wide">В справочнике это CTV теперь называется «'+esc(currentName)+'». В курсе хранится прежнее название; его изменение требует отдельного подтверждения, а дозы не меняются автоматически.</small>':'';
-   return '<h3>'+(c?'Редактирование курса':'Новый курс')+' · '+esc(person.name)+'</h3><form id="patient-course-form" class="patient-form">'+
+   return '<h3>'+(c?'Редактирование курса':'Новый курс')+' · <span data-create-person-name>'+esc(person.name)+'</span></h3><form id="'+(wizard?'patient-create-course-form':'patient-course-form')+'" class="patient-form">'+
     '<label>Название курса / этапа <input name="courseName" value="'+esc(d.courseName)+'" maxlength="80" required></label>'+
     '<label>Тип лечения <select name="treatmentType">'+opts(TREATMENT_TYPES.map(x=>[x,x]),d.treatmentType)+'</select></label>'+
     diagnosisPicker(d.diagnosis)+
@@ -520,7 +521,8 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
     '</div>'+
     '<label class="wide">Примечания к курсу <textarea name="notes" maxlength="500" rows="3">'+esc(d.notes||'')+'</textarea></label>'+
     '<div class="patient-hlt-note wide">Даты ХТ — административный план, а не подтверждение проведения или медицинское назначение. Перед сохранением проверь их и направления на анализы.</div>'+
-    '<div class="patient-form-actions wide"><button type="submit" class="primary">Сохранить</button><button type="button" id="patient-edit-cancel">Закрыть</button></div>'+
+    (wizard?'<div class="patient-form-actions wide patient-create-form-actions"><button type="button" data-create-back>← Назад</button><button type="submit" class="primary">Сохранить</button></div>':
+     '<div class="patient-form-actions wide"><button type="submit" class="primary">Сохранить</button><button type="button" id="patient-edit-cancel">Закрыть</button></div>')+
     '</form>';
  }
  function edit(kind,courseId=null){
@@ -663,7 +665,7 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
  function setup(){
    earlyUI=setupEarlyDischargeUI({getState,commitState,renderApp,notice,selectPerson,
      editCourse:courseId=>edit('course-edit',courseId),addCourse:()=>edit('course-create')});
-   el('patient-new').onclick=()=>edit('person-create');
+   el('patient-new').onclick=()=>createNew(el('patient-new'));
    el('patient-search').oninput=e=>{search=e.target.value;personRows();};
    el('patient-status-filter').onchange=e=>{statusFilter=e.target.value;personRows();};
    el('patient-sort').onchange=e=>{onSortChange(e.target.value);};
@@ -696,16 +698,60 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
    };
    render();
  }
- function createNew(){
-   onOpenCard();
-   edit('person-create');
+ function commitCreatedFromIsland({state:next,person,withCourse,warnings}){
+   closeEditor();
+   selectedId=person.id;
+   // Same one-action commit path as the existing new-person form, but when
+   // course data was supplied both drafts have been validated as ONE state.
+   commitState(next);
+   search='';statusFilter='all';
+   el('patient-search').value='';
+   el('patient-status-filter').value='all';
+   onPersonCreated();
+   renderApp();
+   const listScroller=el('patient-list').closest?.('.scroll');
+   if(listScroller)listScroller.scrollTop=0;
+   notice(withCourse?'Пациент и курс сохранены'+(warnings?.length?'. Проверь план ХТ и анализов: '+warnings.join('; '):''):'Пациент добавлен');
+ }
+ function createNew(source){
+   const dialog=el('patient-create-dialog');
+   // Fail-safe: older browsers and isolated tests still get the existing
+   // working patient editor, never a broken main calendar at startup.
+   const legacy=()=>{onOpenCard();edit('person-create');};
+   if(!dialog||typeof dialog.showModal!=='function'){legacy();return;}
+   if(createIsland){createIsland.open(source);return;}
+   // Deliberately lazy: a visual effect must not become a mandatory module
+   // in the application's startup dependency graph.
+   if(createIslandLoading)return createIslandLoading;
+   createIslandLoading=import('./patient-create-island.mjs?v=1').then(({createPatientCreationIsland})=>{
+     createIsland=createPatientCreationIsland({
+       dialog,getState,notice,
+       personMarkup:()=>personForm(null,{wizard:true}),
+       courseMarkup:person=>courseForm(null,person,{wizard:true}),
+       bindPerson:form=>wirePatientFields(form),
+       bindCourse:form=>{
+         const ctvControl=wireCtv(form,{existing:false,getState});
+         const chemoControl=wireChemo(form,null,getState);
+         wireDiagnosis(form,group=>{ctvControl.onDiagnosis(group);chemoControl.update()});
+         chemoControl.update();
+       },
+       createPerson:createPersonDraft,createCourse:createCourseDraft,
+       onSaved:commitCreatedFromIsland
+     });
+     createIsland.open(source);
+   }).catch(error=>{
+     console.error('Patient creation island unavailable; using original form',error);
+     if(dialog.open){try{dialog.close();}catch{}}
+     notice('Открыт обычный редактор пациента');legacy();
+   }).finally(()=>{createIslandLoading=null;});
+   return createIslandLoading;
  }
  function editPerson(id){
    if(!people().some(person=>person.id===id))return;
    selectPerson(id);
    edit('person-edit');
  }
- function reset(){earlyUI?.close();selectedId=null;search='';statusFilter='all';el('patient-search').value='';el('patient-status-filter').value='all';el('patient-sort').value='order';closeEditor();}
+ function reset(){earlyUI?.close();createIsland?.close({force:true,immediate:true});selectedId=null;search='';statusFilter='all';el('patient-search').value='';el('patient-status-filter').value='all';el('patient-sort').value='order';closeEditor();}
  return {setup,render,selectPerson,editPerson,createNew,openContextMenu:(request)=>earlyUI?.openMenu(request),reset,
-  isEditing:()=>Boolean(editor||pending)};
+  isEditing:()=>Boolean(editor||pending||createIsland?.isOpen)};
 }

@@ -3,7 +3,7 @@ import {isWorkingDay,effectiveDay,effectiveDayLabel} from './work-calendar.mjs';
 import {createWorkdayUI} from './workday-ui.mjs?v=2';
 import {createOperationalUI} from './operations-ui.mjs';
 import {ensurePatientModel} from './patient-model.mjs';
-import {createPatientUI} from './patient-ui.mjs?v=13';
+import {createPatientUI} from './patient-ui.mjs?v=14';
 import {createCatalogUI} from './catalog-ui.mjs';
 import {currentCtvName} from './ctv-display.mjs';
 import {courseProgress,localToday,radiationSessionCompletion,dischargeCandidates,dischargeBatchDraft} from './course-progress.mjs?v=5';
@@ -731,7 +731,7 @@ document.addEventListener('keydown',event=>{
 window.addEventListener('resize',positionTodayTasksPopover);
 document.addEventListener('scroll',positionTodayTasksPopover,true);
 el('filter').onchange=e=>{hideWeekPreview();filter=e.target.value;selected.clear();render();};
-el('calendar-add-patient').onclick=()=>patientUI.createNew();
+el('calendar-add-patient').onclick=()=>patientUI.createNew(el('calendar-add-patient'));
 document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>b.dataset.view==='calendar'?showCurrentWeek():setView(b.dataset.view));
 el('prev').onclick=()=>{hideWeekPreview();month=monthShift(month,-1);selected.clear();el('calendar').style.removeProperty('--calendar-trailing-width');render();el('calendar').closest('.scroll').scrollLeft=0;};
 el('next').onclick=()=>{hideWeekPreview();month=monthShift(month,1);selected.clear();el('calendar').style.removeProperty('--calendar-trailing-width');render();el('calendar').closest('.scroll').scrollLeft=0;};
@@ -820,7 +820,7 @@ setupCalendarCellContextMenu({
  },
  onAction:handleCalendarContextAction
 });
-el('mobile-top-add').onclick=()=>patientUI.createNew();
+el('mobile-top-add').onclick=()=>patientUI.createNew(el('mobile-top-add'));
 mobileUI=createMobileWeekUI({
  root:el('mobile-patient-shell'),tabbar:el('mobile-bottom-nav'),
  actionsDialog:el('mobile-actions-dialog'),
@@ -828,7 +828,7 @@ mobileUI=createMobileWeekUI({
  onFilter:value=>{hideWeekPreview();filter=value;el('filter').value=value;selected.clear();anchor=null;render();},
  onSelect:(id,date,event)=>selectCell(id,date,event),
  onPatient:personId=>patientUI.editPerson(personId),
- onAdd:()=>patientUI.createNew(),
+ onAdd:()=>patientUI.createNew(el('mobile-top-add')),
  onOpenRegister:()=>{cardDrawer.open();el('patient-card-register-toggle').click();},
  onReset:()=>el('reset').click(),
  onOpenExport:()=>el('discharge-text-open').click(),

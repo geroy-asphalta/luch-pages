@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="./style.css?v=1.62">
 <link rel="stylesheet" href="./catalog-ui.css?v=3">
 <link rel="stylesheet" href="./theme-dark.css?v=4">
-<link rel="stylesheet" href="./glass-ui.css?v=34">
+<link rel="stylesheet" href="./glass-ui.css?v=35">
 <link rel="stylesheet" href="./mobile-week.css?v=21">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
@@ -163,6 +163,34 @@
 <div id="calendar-cell-menu" class="calendar-cell-context-menu hidden" role="menu" aria-label="Действия с сеансами и анализами"></div>
 </section>
 <div id="today-tasks-popover" class="today-tasks-popover hidden" role="region" aria-label="Список задач"></div>
+
+<dialog id="patient-create-dialog" class="patient-create-island" aria-labelledby="patient-create-title" aria-describedby="patient-create-subtitle">
+ <div class="patient-create-island-head">
+  <div class="patient-create-island-heading">
+   <span class="patient-create-kicker">НОВАЯ КАРТОЧКА · ЛУЧ</span>
+   <h2 id="patient-create-title">Добавить пациента</h2>
+   <p id="patient-create-subtitle">Данные пациента сохраняются только после нажатия «Сохранить».</p>
+  </div>
+  <button type="button" class="patient-create-close" data-create-close aria-label="Закрыть создание пациента" title="Закрыть">×</button>
+ </div>
+ <div class="patient-create-progress" aria-label="Этапы добавления пациента">
+  <span data-create-indicator="1" class="is-current"><b>1</b> Данные пациента</span>
+  <span aria-hidden="true" class="patient-create-progress-line"></span>
+  <span data-create-indicator="2"><b>2</b> Лечение</span>
+ </div>
+ <div class="patient-create-island-scroll">
+  <div data-create-person-step class="patient-create-person-step"></div>
+  <div data-create-course-step class="patient-create-course-step hidden"></div>
+ </div>
+ <div class="patient-create-discard hidden" data-create-discard role="alertdialog" aria-label="Несохранённые данные">
+  <b>Закрыть без сохранения?</b>
+  <p>Введённые данные будут потеряны.</p>
+  <div class="patient-create-discard-actions">
+   <button type="button" data-create-keep>Продолжить ввод</button>
+   <button type="button" data-create-confirm-discard>Не сохранять</button>
+  </div>
+ </div>
+</dialog>
 
 <dialog id="patient-card-dialog" class="patient-card-drawer" aria-labelledby="patient-card-title">
  <div class="patient-card-top">
@@ -461,5 +489,5 @@
  <p class="mobile-actions-footnote">Изменения расписания не являются клиническим подтверждением проведения процедур.</p>
 </dialog>
 <div role="status" aria-live="polite" id="toast" class="toast"></div>
-<script type="module" src="./app.mjs?v=1.115"></script>
+<script type="module" src="./app.mjs?v=1.116"></script>
 </body></html>
