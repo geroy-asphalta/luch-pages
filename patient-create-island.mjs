@@ -4,6 +4,97 @@
 const el=(root,selector)=>root.querySelector(selector);
 const reduced=win=>{try{return win.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch{return true;}};
 const OPEN_MS=230,CLOSE_MS=170,STEP_MS=165;
+// UI-only composition: move existing controls, never clone named fields.
+// Clinical wiring and FormData still operate on exactly the original nodes.
+export function setupCompactCourse(form){
+ const doc=form.ownerDocument;
+ const label=name=>form.elements[name]?.closest('label');
+ const course=label('courseName'),treatment=label('treatmentType'),diagnosis=form.querySelector('.icd-field');
+ const scheme=label('ctv'),boost=form.querySelector('#ctv-boost-wrap'),suggestion=form.querySelector('#ctv-dose-suggestion');
+ const machine=label('machine'),start=label('start'),total=label('total'),rod=label('dose'),sod=label('sod');
+ const status=label('status'),displayDose=label('displayDose'),chemo=form.querySelector('#chemo-fields');
+ const notes=label('notes'),warning=form.querySelector('.patient-hlt-note'),actions=form.querySelector('.patient-create-form-actions');
+ if(![course,treatment,diagnosis,scheme,boost,suggestion,machine,start,total,rod,sod,status,displayDose,chemo,notes,warning,actions].every(Boolean))return ()=>{};
+ const make=(tag,cls,text='')=>{
+  const node=doc.createElement(tag);node.className=cls;if(text)node.textContent=text;return node;
+ };
+ const group=(cls,...nodes)=>{const box=make('div',cls);box.append(...nodes);return box;};
+ function disclosure(cls,title,...nodes){
+  const box=make('details','course-compact-details '+cls);
+  const summary=make('summary','course-compact-summary');
+  const caption=make('span','course-compact-caption',title),value=make('span','course-compact-value');
+  summary.append(caption,value);box.append(summary,group('course-compact-body',...nodes));
+  return {box,summary,value};
+ }
+ const select=form.elements.treatmentType;
+ const segmented=make('div','course-compact-treatment');
+ const segmentLabel=make('span','course-compact-label','Тип лечения');
+ const segments=make('div','course-compact-segments');
+ segments.setAttribute('role','group');segments.setAttribute('aria-label','Тип лечения');
+ select.hidden=true;select.tabIndex=-1;
+ const buttons=[...select.options].map(option=>{
+  const button=make('button','course-compact-segment',option.textContent);
+  button.type='button';button.dataset.courseTreatment=option.value;
+  button.addEventListener('click',()=>{
+   if(select.value===option.value)return;
+   select.value=option.value;
+   select.dispatchEvent(new doc.defaultView.Event('change',{bubbles:true}));
+  });
+  segments.append(button);return button;
+ });
+ const syncTreatment=()=>buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.courseTreatment===select.value)));
+ select.addEventListener('change',syncTreatment);syncTreatment();
+ segmented.append(segmentLabel,select,segments);
+ const diag=disclosure('course-compact-diagnosis','Диагноз · МКБ-10',diagnosis);
+ const done=make('button','course-compact-done','Готово');done.type='button';
+ done.addEventListener('click',()=>{diag.box.open=false;diag.summary.focus();});
+ diag.box.querySelector('.course-compact-body').append(done);
+ const ctv=form.elements.ctv;
+ const manualLabel=make('label','course-compact-manual-label','Схема лечения вручную');
+ manualLabel.append(ctv);
+ const textNode=[...scheme.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());
+ if(textNode)textNode.textContent='Схема лечения · CTV';
+ const manual=disclosure('course-compact-manual','Ручной ввод схемы',manualLabel);
+ const source=disclosure('course-compact-source','Источник и проверка схемы',suggestion);
+ const doses=group('course-compact-doses',total,rod,sod);
+ total.firstChild.textContent='Фракции';
+ const clinical=group('course-compact-card course-compact-clinical wide',diag.box,scheme,manual.box,boost,doses,source.box);
+ const identity=group('course-compact-identity wide',course,segmented);
+ const schedule=group('course-compact-schedule wide',machine,start);
+ const extra=disclosure('course-compact-extra wide','Дополнительные параметры',status,displayDose);
+ notes.querySelector('textarea').rows=2;
+ const memo=disclosure('course-compact-memo wide','Примечания к курсу',notes);
+ // The original warning remains visible whenever the HLT controls are visible.
+ chemo.append(warning);
+ form.append(identity,clinical,schedule,chemo,extra.box,memo.box,actions);
+ treatment.remove();
+ form.classList.add('compact-course-form');
+ const update=()=>{
+  const selected=form.querySelector('#diagnosis-selected')?.textContent||'';
+  diag.value.textContent=selected.replace(/^Выбрано:\s*/,'')||'Выбрать';
+  const catalogue=form.querySelector('#ctv-quick');
+  manual.value.textContent=ctv.value&&ctv.value!==catalogue.value?ctv.value:'';
+  extra.value.textContent=(form.elements.status.selectedOptions[0]?.textContent||'')+
+   (form.elements.displayDose.checked?' · доза':'');
+  memo.value.textContent=form.elements.notes.value.trim()?'Заполнено':'Не заполнено';
+  const caution=suggestion.querySelector('.ctv-caution');
+  const hasTemplate=Boolean(suggestion.querySelector('.ctv-suggest-details'));
+  source.value.textContent=caution?'Проверь параметры':hasTemplate?'Из шаблона · проверь':'';
+  source.box.classList.toggle('has-caution',Boolean(caution));
+  if(caution||(!hasTemplate&&form.elements.diagnosis.value))source.box.open=true;
+ };
+ form.addEventListener('input',update);form.addEventListener('change',update);
+ form.addEventListener('invalid',event=>{
+  for(let parent=event.target.parentElement;parent&&parent!==form;parent=parent.parentElement)
+   if(parent.tagName==='DETAILS')parent.open=true;
+ },true);
+ const observer=new doc.defaultView.MutationObserver(update);
+ observer.observe(form.querySelector('#diagnosis-selected'),{childList:true,subtree:true,characterData:true});
+ observer.observe(suggestion,{childList:true,subtree:true,characterData:true});
+ update();
+ return ()=>observer.disconnect();
+}
+
 export function createPatientCreationIsland({
  dialog,doc=document,win=window,getState,personMarkup,courseMarkup,
  bindPerson,bindCourse,createPerson,createCourse,onSaved,notice
@@ -16,7 +107,7 @@ export function createPatientCreationIsland({
  const firstStep=el(dialog,'[data-create-indicator="1"]');
  const secondStep=el(dialog,'[data-create-indicator="2"]');
  if(!personStep||!courseStep||!discard||!closeButton)throw new Error('Patient wizard controls missing');
- let stage=1,dirty=false,source=null,animation=null,timer=null,closing=false,token=0;
+ let stage=1,dirty=false,source=null,animation=null,timer=null,closing=false,token=0,compactCleanup=null;
  const sourceRect=()=>{
   const r=source?.getBoundingClientRect?.();
   return r?.width>0&&r?.height>0?r:null;
@@ -91,6 +182,9 @@ export function createPatientCreationIsland({
   try{target?.focus?.({preventScroll:true});}catch{target?.focus?.();}
  }
  function resetMarkup(){
+  compactCleanup?.();compactCleanup=null;
+  el(dialog,'#patient-create-title').textContent='Добавить пациента';
+  el(dialog,'#patient-create-subtitle').textContent='Данные пациента сохраняются только после нажатия «Сохранить».';
   personStep.innerHTML='';courseStep.innerHTML='';
   personStep.classList.remove('hidden');
   courseStep.classList.add('hidden');
@@ -150,6 +244,10 @@ export function createPatientCreationIsland({
   clearAnimation();
   const previous=dialog.open?dialog.getBoundingClientRect():null;
   stage=next;
+  el(dialog,'#patient-create-title').textContent=next===2?'Новый курс':'Добавить пациента';
+  el(dialog,'#patient-create-subtitle').textContent=next===2?
+   courseStep.querySelector('[data-create-person-name]')?.textContent||'':
+   'Данные пациента сохраняются только после нажатия «Сохранить».';
   personStep.classList.toggle('hidden',next!==1);
   courseStep.classList.toggle('hidden',next!==2);
   dialog.classList.toggle('is-course',next===2);
@@ -169,7 +267,11 @@ export function createPatientCreationIsland({
   if(!result)return;
   if(!currentCourseForm()){
    courseStep.innerHTML=courseMarkup(result.entry);
-   const form=currentCourseForm();
+   let form=currentCourseForm();
+   try{compactCleanup=setupCompactCourse(form);}catch(error){
+    console.warn('Compact course unavailable; using original course form',error);
+    courseStep.innerHTML=courseMarkup(result.entry);form=currentCourseForm();
+   }
    bindCourse(form);
    form.addEventListener('submit',event=>{event.preventDefault();save({withCourse:true});});
    courseStep.querySelector('[data-create-back]')?.addEventListener('click',()=>displayStep(1));
