@@ -2228,3 +2228,26 @@ dialog.course-icd-popup::backdrop{background:rgba(16,35,48,.13)}
 .patient-create-island .compact-course-form .course-ctv-save{display:flex;flex-direction:row;align-items:center;gap:7px;min-height:26px;padding:0;font-size:12px;cursor:pointer}
 .patient-create-island .course-ctv-calculation-note{font-size:12px;line-height:1.45;color:var(--clinical-subtle)}
 .patient-create-island .course-ctv-calculation-note:empty{display:none}
+
+
+/* Shared geometric close icon: a font glyph has uneven ascent/descent and
+   can look off-centre even in a centered line box. Keep each existing button,
+   accessible label, hit area and handler; draw the same symmetric X in CSS. */
+button:is(.patient-create-close,.issue-close,.patient-card-close,.course-icd-close,
+ .catalog-inspector-close,#catalog-editor-close,#course-recovery-close,
+ #mobile-search-close,[data-mobile-actions-close]){
+ position:relative;padding:0;font-size:0;line-height:0;
+}
+button:is(.patient-create-close,.issue-close,.patient-card-close,.course-icd-close,
+ .catalog-inspector-close,#catalog-editor-close,#course-recovery-close,
+ #mobile-search-close,[data-mobile-actions-close])::before{
+ content:"";position:absolute;inset:0;margin:auto;width:14px;height:14px;
+ background:currentColor;pointer-events:none;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 4L12 12M12 4L4 12' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 4L12 12M12 4L4 12' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+/* The legacy ID selector has higher specificity than the generic checkbox row. */
+.patient-create-island .compact-course-form #ctv-boost-wrap:not(.hidden){
+ background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;
+ gap:8px;color:var(--clinical-ink);
+}
