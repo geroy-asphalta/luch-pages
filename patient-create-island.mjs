@@ -4,6 +4,136 @@
 const el=(root,selector)=>root.querySelector(selector);
 const reduced=win=>{try{return win.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch{return true;}};
 const OPEN_MS=230,CLOSE_MS=170,STEP_MS=165;
+import {ICD_C_GROUPS,ICD_C_FAVORITES,ICD_C_LOOKUP} from './clinical-dictionaries.mjs';
+
+// A search is only a preview. The existing diagnosis wiring receives an exact
+// code only after an explicit selection; CTV and HLT keep their original logic.
+export function icdPickerResults(query='',category=''){
+ const raw=String(query).trim().toLocaleLowerCase('ru-RU');
+ let code=raw.replace(/^с/,'c').replace(/\s/g,'');
+ if(/^\d{2}(?:\.[0-9a-z]*)?$/.test(code))code='c'+code;
+ const group=ICD_C_GROUPS.find(g=>g.code===category);
+ if(group&&!raw)return [group,...group.subcodes];
+ if(!raw){
+  const rank=new Map(ICD_C_FAVORITES.map((x,i)=>[x,i]));
+  return [...ICD_C_GROUPS].sort((a,b)=>(rank.get(a.code)??99)-(rank.get(b.code)??99)||a.code.localeCompare(b.code));
+ }
+ const matches=x=>x.code.toLowerCase().includes(code)||x.name.toLocaleLowerCase('ru-RU').includes(raw);
+ return ICD_C_GROUPS.flatMap(g=>[g,...g.subcodes]).filter(matches);
+}
+function setupFloatingDiagnosis(form,legacy,make){
+ const doc=form.ownerDocument,win=doc.defaultView;
+ const box=make('div','course-compact-diagnosis');
+ const trigger=make('button','course-compact-summary course-icd-trigger');
+ trigger.type='button';trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-expanded','false');
+ const caption=make('span','course-compact-caption','Диагноз · МКБ-10');
+ const value=make('span','course-compact-value','Выбрать диагноз');
+ trigger.append(caption,value);
+ const popup=make('dialog','course-icd-popup');
+ popup.setAttribute('aria-label','Выбор диагноза по МКБ-10');
+ const head=make('div','course-icd-head');
+ const title=make('h3','course-icd-title','Выбор диагноза');
+ const close=make('button','course-icd-close','×');close.type='button';close.autofocus=true;close.setAttribute('aria-label','Закрыть выбор диагноза');
+ head.append(title,close);
+ const search=make('input','course-icd-search');search.type='search';search.placeholder='Код или название диагноза';search.autocomplete='off';search.setAttribute('aria-label','Поиск по МКБ-10');
+ const favorites=make('div','course-icd-favorites');
+ const nav=make('div','course-icd-nav');
+ const back=make('button','course-icd-back','← Все категории');back.type='button';
+ const status=make('span','course-icd-status');
+ nav.append(back,status);
+ const list=make('div','course-icd-results');list.setAttribute('role','group');list.setAttribute('aria-label','Результаты поиска МКБ-10');
+ popup.append(head,search,favorites,nav,list);
+ // Keep the original hidden input, finder and summary inside the form so
+ // wireDiagnosis remains the single authoritative commit path.
+ legacy.hidden=true;legacy.classList.add('hidden');
+ box.append(trigger,legacy,popup);
+ let category='',motion=null,timer=null,closing=false;
+ function stop(){
+  if(timer!==null){win.clearTimeout(timer);timer=null;}
+  const old=motion;motion=null;old?.cancel?.();
+ }
+ function draw(){
+  const q=search.value.trim(),items=icdPickerResults(q,category);
+  favorites.hidden=Boolean(q||category);back.hidden=!category;
+  status.textContent=q?'Результаты поиска':category?'Уточнение диагноза · '+category:'Все категории МКБ-10';
+  list.replaceChildren();
+  if(!items.length){list.append(make('p','course-icd-empty','Ничего не найдено. Проверь код или название.'));return;}
+  for(const entry of items){
+   const expandable=Boolean(entry.subcodes?.length)&&!(category===entry.code&&!q);
+   const button=make('button','course-icd-item');button.type='button';button.dataset.icdCode=entry.code;
+   button.setAttribute('aria-pressed',String(form.elements.diagnosis.value===entry.code));
+   button.append(make('span','course-icd-code',entry.code),make('span','course-icd-name',entry.name),
+    make('span','course-icd-arrow',expandable?'›':form.elements.diagnosis.value===entry.code?'✓':''));
+   button.addEventListener('click',()=>{if(closing)return;if(expandable)enterGroup(entry.code);else commit(entry.code);});
+   list.append(button);
+  }
+  list.scrollTop=0;
+ }
+ function enterGroup(code){
+  const group=ICD_C_GROUPS.find(g=>g.code===code);
+  if(!group)return;
+  if(!group.subcodes.length){commit(code);return;}
+  category=code;search.value='';draw();
+ }
+ for(const code of ICD_C_FAVORITES){
+  const button=make('button','course-icd-favorite',code);button.type='button';
+  button.dataset.icdFavorite=code;button.title=ICD_C_LOOKUP.get(code)?.name||code;
+  button.addEventListener('click',()=>{if(!closing)enterGroup(code);});favorites.append(button);
+ }
+ function animate(reverse,done){
+  stop();
+  if(reduced(win)||!popup.animate){done();return;}
+  const a=trigger.getBoundingClientRect(),b=popup.getBoundingClientRect();
+  if(!a.width||!a.height||!b.width||!b.height){done();return;}
+  const mini={transform:'translate3d('+(a.left-b.left)+'px,'+(a.top-b.top)+'px,0) scale('+Math.min(1,a.width/b.width)+','+Math.min(1,a.height/b.height)+')',transformOrigin:'top left',opacity:.25};
+  const full={transform:'translate3d(0,0,0) scale(1,1)',transformOrigin:'top left',opacity:1};
+  const duration=reverse?170:230;
+  let m;
+  try{m=popup.animate(reverse?[full,mini]:[mini,full],{duration,easing:reverse?'cubic-bezier(.4,0,.7,1)':'cubic-bezier(.18,1,.28,1)',fill:'both'});}catch{done();return;}
+  motion=m;
+  const finish=()=>{if(motion!==m)return;stop();done();};
+  m.finished?.then(finish,()=>{});timer=win.setTimeout(finish,duration+70);
+ }
+ function dismiss(){
+  if(!popup.open||closing)return;
+  closing=true;
+  animate(true,()=>{popup.close();trigger.setAttribute('aria-expanded','false');closing=false;trigger.focus({preventScroll:true});});
+ }
+ function commit(code){
+  if(closing||!ICD_C_LOOKUP.has(code))return;
+  const finder=legacy.querySelector('#diagnosis-search');
+  finder.value=code;
+  finder.dispatchEvent(new win.Event('input',{bubbles:true}));
+  // Exact-code search invokes existing setChoice synchronously.
+  dismiss();
+ }
+ trigger.addEventListener('click',()=>{
+  if(popup.open||closing)return;
+  category='';search.value='';draw();
+  popup.showModal();trigger.setAttribute('aria-expanded','true');
+  animate(false,()=>{});
+  if(!win.matchMedia('(pointer:coarse)').matches)search.focus({preventScroll:true});
+  else close.focus({preventScroll:true});
+ });
+ search.addEventListener('input',event=>{event.stopPropagation();category='';draw();});
+ search.addEventListener('keydown',event=>{
+  if(event.key!=='Enter')return;
+  event.preventDefault();event.stopPropagation();
+  const raw=search.value.trim().toUpperCase().replace(/^С/,'C').replace(/\s/g,'');
+  const code=/^\d{2}(?:\.[0-9A-Z]+)?$/.test(raw)?'C'+raw:raw;
+  const exact=ICD_C_LOOKUP.get(code);
+  if(exact){if(exact.subcodes?.length)enterGroup(code);else commit(code);}
+ });
+ back.addEventListener('click',()=>{category='';search.value='';draw();});
+ close.addEventListener('click',dismiss);
+ popup.addEventListener('cancel',event=>{event.preventDefault();event.stopPropagation();dismiss();});
+ popup.addEventListener('click',event=>{if(event.target===popup){
+  const r=popup.getBoundingClientRect();
+  if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dismiss();
+ }});
+ return {box,value,dispose:()=>{stop();if(popup.open)popup.close();}};
+}
+
 // UI-only composition: move existing controls, never clone named fields.
 // Clinical wiring and FormData still operate on exactly the original nodes.
 export function setupCompactCourse(form){
@@ -45,10 +175,7 @@ export function setupCompactCourse(form){
  const syncTreatment=()=>buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.courseTreatment===select.value)));
  select.addEventListener('change',syncTreatment);syncTreatment();
  segmented.append(segmentLabel,select,segments);
- const diag=disclosure('course-compact-diagnosis','Диагноз · МКБ-10',diagnosis);
- const done=make('button','course-compact-done','Готово');done.type='button';
- done.addEventListener('click',()=>{diag.box.open=false;diag.summary.focus();});
- diag.box.querySelector('.course-compact-body').append(done);
+ const diag=setupFloatingDiagnosis(form,diagnosis,make);
  const ctv=form.elements.ctv;
  const manualLabel=make('label','course-compact-manual-label','Схема лечения вручную');
  manualLabel.append(ctv);
@@ -71,7 +198,7 @@ export function setupCompactCourse(form){
  form.classList.add('compact-course-form');
  const update=()=>{
   const selected=form.querySelector('#diagnosis-selected')?.textContent||'';
-  diag.value.textContent=selected.replace(/^Выбрано:\s*/,'')||'Выбрать';
+  diag.value.textContent=form.elements.diagnosis.value?selected.replace(/^Выбрано:\s*/,''):'Выбрать диагноз';
   const catalogue=form.querySelector('#ctv-quick');
   manual.value.textContent=ctv.value&&ctv.value!==catalogue.value?ctv.value:'';
   extra.value.textContent=(form.elements.status.selectedOptions[0]?.textContent||'')+
@@ -92,7 +219,7 @@ export function setupCompactCourse(form){
  observer.observe(form.querySelector('#diagnosis-selected'),{childList:true,subtree:true,characterData:true});
  observer.observe(suggestion,{childList:true,subtree:true,characterData:true});
  update();
- return ()=>observer.disconnect();
+ return ()=>{observer.disconnect();diag.dispose();};
 }
 
 export function createPatientCreationIsland({
