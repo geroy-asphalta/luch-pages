@@ -191,8 +191,11 @@ export function setupCompactCourse(form){
  const doses=group('course-compact-doses',total,rod,sod);
  total.firstChild.textContent='Фракции';
  displayDose.classList.add('course-compact-dose-display');
- const doseRow=group('course-compact-dose-row',doses,displayDose);
- const clinical=group('course-compact-card course-compact-clinical wide',diag.box,scheme,manual,boost,doseRow,calcNote,suggestion);
+ const boostText=[...boost.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());
+ if(boostText)boostText.textContent=' Буст';
+ const doseOptions=group('course-compact-dose-options',boost,displayDose);
+ const doseRow=group('course-compact-dose-row',doses,doseOptions);
+ const clinical=group('course-compact-card course-compact-clinical wide',diag.box,scheme,manual,doseRow,calcNote,suggestion);
  course.classList.add('course-compact-name');
  const identity=group('course-compact-identity wide',course,segmented);
  const schedule=group('course-compact-schedule wide',machine,start);

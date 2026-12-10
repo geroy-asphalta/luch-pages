@@ -2109,7 +2109,7 @@ html[data-theme="dark"] .course-compact-source.has-caution>.course-compact-summa
 
 /* Lightweight stage 2 typography and independent ICD modal (top layer). */
 @media(min-width:701px){
- dialog.patient-create-island.is-course{width:min(800px,calc(100vw - 32px))}
+ dialog.patient-create-island.is-course{width:min(740px,calc(100vw - 32px))}
  .patient-create-island.is-course .patient-create-island-heading h2{font-size:21px;font-weight:650}
  .patient-create-island.is-course .patient-create-island-heading p{font-size:14px}
  .patient-create-island .compact-course-form label,.course-compact-label{font-size:12px;font-weight:500}
@@ -2201,27 +2201,30 @@ dialog.course-icd-popup::backdrop{background:rgba(16,35,48,.13)}
 
 
 /* Compact new-course controls: short editable name, direct dose checkbox. */
-.patient-create-island .compact-course-form .course-compact-dose-row{display:flex;align-items:end;gap:12px;flex-wrap:wrap;min-width:0}
-.patient-create-island .compact-course-form .course-compact-doses{flex:0 1 424px;min-width:0}
-.patient-create-island .compact-course-form label.course-compact-dose-display{
- display:flex;flex-direction:row;align-items:center;gap:7px;align-self:end;
- flex:1 1 190px;min-width:0;min-height:34px;padding:0;line-height:1.35;
- font-size:12px;font-weight:400;cursor:pointer
+.patient-create-island .compact-course-form .course-compact-dose-row{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
+.patient-create-island .compact-course-form .course-compact-doses{min-width:0}
+.patient-create-island .compact-course-form .course-compact-dose-options{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;min-width:0}
+.patient-create-island .compact-course-form .course-compact-dose-options label:not(.hidden){
+ display:flex;flex-direction:row;align-items:center;gap:8px;align-self:center;
+ min-width:0;min-height:28px;padding:0;line-height:1.35;
+ font-size:12px;font-weight:400;cursor:pointer;background:transparent;color:var(--clinical-ink)
 }
-.patient-create-island .compact-course-form .course-compact-dose-display input[type=checkbox]{flex:none;width:15px;height:15px;margin:0;accent-color:#33897b}
+.patient-create-island .compact-course-form .course-compact-dose-options label.hidden{display:none!important}
+.patient-create-island .compact-course-form .course-compact-dose-options input[type=checkbox],
+.patient-create-island .compact-course-form .course-ctv-save input[type=checkbox]{
+ flex:none;width:19px;height:19px;margin:0;padding:0;accent-color:#347c99
+}
 @media(min-width:701px){
  .patient-create-island .compact-course-form .course-compact-identity{grid-template-columns:minmax(0,220px) 154px;justify-content:space-between}
 }
 @media(max-width:700px){
- .patient-create-island .compact-course-form .course-compact-dose-row{gap:7px}
- .patient-create-island .compact-course-form .course-compact-doses{flex-basis:100%}
- .patient-create-island .compact-course-form label.course-compact-dose-display{flex-basis:100%;min-height:32px}
+ .patient-create-island .compact-course-form .course-compact-dose-options{align-items:flex-start;flex-direction:column;gap:5px}
+ .patient-create-island .compact-course-form .course-compact-dose-options label:not(.hidden){align-self:flex-start;min-height:32px}
 }
 
 /* Manual CTV is an option inside the existing selector, not another disclosure. */
 .patient-create-island .course-ctv-manual:not(.hidden){display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
 .patient-create-island .course-ctv-manual[hidden]{display:none!important}
 .patient-create-island .compact-course-form .course-ctv-save{display:flex;flex-direction:row;align-items:center;gap:7px;min-height:26px;padding:0;font-size:12px;cursor:pointer}
-.patient-create-island .course-ctv-save input[type=checkbox]{width:15px;height:15px;margin:0;accent-color:#33897b}
 .patient-create-island .course-ctv-calculation-note{font-size:12px;line-height:1.45;color:var(--clinical-subtle)}
 .patient-create-island .course-ctv-calculation-note:empty{display:none}
