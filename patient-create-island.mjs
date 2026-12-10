@@ -186,17 +186,20 @@ export function setupCompactCourse(form){
  suggestion.classList.add('course-compact-warning','hidden');
  const doses=group('course-compact-doses',total,rod,sod);
  total.firstChild.textContent='Фракции';
- const clinical=group('course-compact-card course-compact-clinical wide',diag.box,scheme,manual.box,boost,doses,suggestion);
+ displayDose.classList.add('course-compact-dose-display');
+ const doseRow=group('course-compact-dose-row',doses,displayDose);
+ const clinical=group('course-compact-card course-compact-clinical wide',diag.box,scheme,manual.box,boost,doseRow,suggestion);
+ course.classList.add('course-compact-name');
  const identity=group('course-compact-identity wide',course,segmented);
  const schedule=group('course-compact-schedule wide',machine,start);
  status.hidden=true;status.classList.add('hidden');
  form.elements.status.value='planned';
- const extra=disclosure('course-compact-extra wide','Дополнительные параметры',displayDose);
- notes.querySelector('textarea').rows=2;
- const memo=disclosure('course-compact-memo wide','Примечания к курсу',notes);
+ // Keep the original named value in the form for compatibility, but do not
+ // expose a redundant course-notes editor in the new-patient wizard.
+ notes.hidden=true;notes.classList.add('hidden');
  // The original warning remains visible whenever the HLT controls are visible.
  chemo.append(warning);
- form.append(identity,clinical,schedule,chemo,status,extra.box,memo.box,actions);
+ form.append(identity,clinical,schedule,chemo,status,notes,actions);
  treatment.remove();
  form.classList.add('compact-course-form');
  const update=()=>{
@@ -204,8 +207,6 @@ export function setupCompactCourse(form){
   diag.value.textContent=form.elements.diagnosis.value?selected.replace(/^Выбрано:\s*/,''):'Выбрать диагноз';
   const catalogue=form.querySelector('#ctv-quick');
   manual.value.textContent=ctv.value&&ctv.value!==catalogue.value?ctv.value:'';
-  extra.value.textContent=form.elements.displayDose.checked?'Накопленная доза':'Номер фракции';
-  memo.value.textContent=form.elements.notes.value.trim()?'Заполнено':'Не заполнено';
   const caution=suggestion.querySelector('.ctv-caution');
   const hasTemplate=Boolean(suggestion.querySelector('.ctv-suggest-details'));
   const noTemplate=Boolean(ctv.value.trim()&&!hasTemplate&&suggestion.textContent.trim());
