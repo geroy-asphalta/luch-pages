@@ -181,14 +181,18 @@ export function setupCompactCourse(form){
  manualLabel.append(ctv);
  const textNode=[...scheme.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());
  if(textNode)textNode.textContent='Схема лечения · CTV';
- const manual=disclosure('course-compact-manual','Ручной ввод схемы',manualLabel);
+ const saveLabel=make('label','patient-tt course-ctv-save');
+ const saveTemplate=make('input','');saveTemplate.type='checkbox';saveTemplate.name='saveCtvTemplate';saveTemplate.disabled=true;
+ saveLabel.append(saveTemplate,doc.createTextNode(' Сохранить схему в справочник CTV'));
+ const manual=group('course-ctv-manual hidden',manualLabel,saveLabel);manual.hidden=true;
+ const calcNote=make('div','course-ctv-calculation-note');calcNote.setAttribute('aria-live','polite');
  // Keep the original clinical validation output, but show only actionable warnings.
  suggestion.classList.add('course-compact-warning','hidden');
  const doses=group('course-compact-doses',total,rod,sod);
  total.firstChild.textContent='Фракции';
  displayDose.classList.add('course-compact-dose-display');
  const doseRow=group('course-compact-dose-row',doses,displayDose);
- const clinical=group('course-compact-card course-compact-clinical wide',diag.box,scheme,manual.box,boost,doseRow,suggestion);
+ const clinical=group('course-compact-card course-compact-clinical wide',diag.box,scheme,manual,boost,doseRow,calcNote,suggestion);
  course.classList.add('course-compact-name');
  const identity=group('course-compact-identity wide',course,segmented);
  const schedule=group('course-compact-schedule wide',machine,start);
@@ -205,8 +209,6 @@ export function setupCompactCourse(form){
  const update=()=>{
   const selected=form.querySelector('#diagnosis-selected')?.textContent||'';
   diag.value.textContent=form.elements.diagnosis.value?selected.replace(/^Выбрано:\s*/,''):'Выбрать диагноз';
-  const catalogue=form.querySelector('#ctv-quick');
-  manual.value.textContent=ctv.value&&ctv.value!==catalogue.value?ctv.value:'';
   const caution=suggestion.querySelector('.ctv-caution');
   const hasTemplate=Boolean(suggestion.querySelector('.ctv-suggest-details'));
   const noTemplate=Boolean(ctv.value.trim()&&!hasTemplate&&suggestion.textContent.trim());
@@ -359,6 +361,7 @@ export function createPatientCreationIsland({
    // from the existing first-scheduled-fraction algorithm, including holidays.
    data.status='planned';
    data.displayDose=form.elements.displayDose.checked;
+   data.saveCtvTemplate=Boolean(form.elements.saveCtvTemplate?.checked&&!form.elements.saveCtvTemplate.disabled);
    data.boost=form.elements.boost.checked;
    data.chemoReanchor=form.elements.chemoReanchor.checked;
    const course=createCourse(state,person.entry.id,data);

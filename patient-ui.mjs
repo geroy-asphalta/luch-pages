@@ -2,6 +2,7 @@
 import {MACHINES,pretty,schedule,addDays} from './planner.mjs';
 import {ICD_C_GROUPS,ICD_C_FAVORITES,ICD_C_LOOKUP,ICD_C_GROUP_LOOKUP} from './clinical-dictionaries.mjs';
 import {schemesForDiagnosis,ctvSuggestion,ctvGroupFor,ctvConflict,schemeByName} from './ctv-logic.mjs';
+import {MANUAL_CTV,calculateManualDose,manualDoseZones,createCourseWithCatalogDraft} from './manual-ctv.mjs?v=1';
 import {fieldText,zoneSummary,asDoseText,courseIsBreast} from './dose-zones.mjs';
 import {registerRows,registerStats} from './patient-register.mjs?v=3';
 import {currentCtvName} from './ctv-display.mjs';
@@ -282,25 +283,59 @@ function renderCtvOptions(form,group='',state=null){
  const matching=schemesForDiagnosis(group,state);
  const label=!group?'Сначала выбери диагноз (МКБ-10)':
    matching.length?'Выбрать CTV для '+group+' ('+matching.length+')':'Для '+group+' пока нет CTV в справочнике';
+ const manual=form.classList?.contains('compact-course-form')===true;
  select.innerHTML='<option value="">'+esc(label)+'</option>'+
-   matching.map(x=>'<option value="'+esc(x.name)+'">'+esc(x.name)+'</option>').join('');
- select.disabled=!matching.length;
+   matching.map(x=>'<option value="'+esc(x.name)+'">'+esc(x.name)+'</option>').join('')+
+   (manual&&group?'<option value="'+MANUAL_CTV+'">Ввести вручную…</option>':'');
+ select.disabled=manual?!group:!matching.length;
  const current=form.elements.ctv.value;
- select.value=matching.some(x=>x.name===current)?current:'';
+ select.value=manual&&group&&form.dataset.ctvManual==='true'?MANUAL_CTV:matching.some(x=>x.name===current)?current:'';
  return matching;
 }
 export function wireCtv(form,{existing=false,getState=()=>null}={}){
  const select=form.querySelector('#ctv-quick'),notice=form.querySelector('#ctv-dose-suggestion');
  const ctvField=form.elements.ctv,fracField=form.elements.total,rodField=form.elements.dose,sodField=form.elements.sod;
  const boost=form.elements.boost,boostWrap=form.querySelector('#ctv-boost-wrap');
- let manualTouched=false;
+ let manualTouched=false,basis='rod',previousGroup='';
+ const manualBox=form.querySelector('.course-ctv-manual');
+ const manualEnabled=()=>Boolean(manualBox&&form.dataset.ctvManual==='true');
+ const saveTemplate=form.elements.saveCtvTemplate;
+ const calcNote=form.querySelector('.course-ctv-calculation-note');
+ function showManual(active){
+   if(!manualBox)return;
+   form.dataset.ctvManual=String(active);
+   manualBox.hidden=!active;manualBox.classList.toggle('hidden',!active);
+   ctvField.required=active;
+   saveTemplate.disabled=!active;
+   if(!active)saveTemplate.checked=false;
+   if(calcNote)calcNote.textContent='';
+   if(!active){rodField.setCustomValidity('');sodField.setCustomValidity('');}
+ }
+ function calculate(){
+   if(!manualEnabled())return;
+   const zoneCount=manualDoseZones({diagnosis:form.elements.diagnosis.value,ctv:ctvField.value,boost:boost.checked},getState()).length;
+   const result=calculateManualDose({total:fracField.value,rod:rodField.value,sod:sodField.value,basis,zoneCount});
+   const target=basis==='rod'?sodField:rodField;
+   const source=basis==='rod'?rodField:sodField;
+   rodField.setCustomValidity('');sodField.setCustomValidity('');
+   if(result.error)source.setCustomValidity(result.error);
+   target.value=result.error?'':result.value;
+   if(calcNote)calcNote.textContent=result.error||result.warning||'';
+ }
  const norm=x=>String(x??'').replace(/\s/g,'').replace(/\./g,',');
  function updateBoostVisibility(){
    const available=courseIsBreast(form.elements.diagnosis.value);
    boostWrap.classList.toggle('hidden',!available);
    if(!available)boost.checked=false;
  }
- for(const field of [fracField,rodField,sodField])field.addEventListener('input',()=>{manualTouched=true;showSuggestion(false)});
+ for(const field of [fracField,rodField,sodField])field.addEventListener('input',()=>{
+   manualTouched=true;
+   if(manualEnabled()){
+    if(field===rodField)basis='rod';else if(field===sodField)basis='sod';
+    calculate();
+   }
+   showSuggestion(false);
+ });
  function apply(suggestion){
    fracField.value=suggestion.fractions==null?'':String(suggestion.fractions);
    rodField.value=suggestion.rodText;
@@ -316,6 +351,7 @@ export function wireCtv(form,{existing=false,getState=()=>null}={}){
    }
    const suggestion=ctvSuggestion(diagnosis,ctv,{boost:boost.checked,state:getState()});
    if(!suggestion){
+     if(manualEnabled()){notice.innerHTML='';return;}
      notice.innerHTML=!diagnosis?'<p class="muted">Выбери диагноз МКБ-10 — список CTV зависит от него.</p>':
        '<p class="muted">Для этого CTV нет согласованного шаблона. Значения фракций, РОД и СОД введи вручную.</p>';
      return;
@@ -336,11 +372,18 @@ export function wireCtv(form,{existing=false,getState=()=>null}={}){
  }
  boost.addEventListener('change',()=>{
    const suggestion=ctvSuggestion(form.elements.diagnosis.value,ctvField.value,{boost:boost.checked,state:getState()});
-   if(suggestion&&!manualTouched)apply(suggestion);
+   if(manualEnabled()){calculate();showSuggestion(false);}
+   else if(suggestion&&!manualTouched)apply(suggestion);
    else showSuggestion(false);
  });
  select.onchange=()=>{
-   if(!select.value)return;
+   if(manualBox&&select.value===MANUAL_CTV){
+    if(!manualEnabled()){ctvField.value='';rodField.value='';sodField.value='';basis='rod';manualTouched=true;}
+    showManual(true);showSuggestion(false);ctvField.focus();return;
+   }
+   if(manualEnabled()){showManual(false);ctvField.value='';rodField.value='';sodField.value='';}
+   if(!select.value){showSuggestion(false);return;}
+   showManual(false);
    ctvField.value=select.value;
    // Choosing a CTV explicitly fills the editor; changes reach storage only on Save.
    // Existing courses are not modified merely by opening the editor.
@@ -348,9 +391,14 @@ export function wireCtv(form,{existing=false,getState=()=>null}={}){
    if(suggestion){manualTouched=false;apply(suggestion);}
    else showSuggestion(false);
  };
- ctvField.addEventListener('change',()=>{renderCtvOptions(form,ctvGroupFor(form.elements.diagnosis.value),getState());showSuggestion(true)});
+ ctvField.addEventListener('change',()=>{
+   if(manualEnabled()){calculate();showSuggestion(false);return;}
+   renderCtvOptions(form,ctvGroupFor(form.elements.diagnosis.value),getState());showSuggestion(true)
+ });
  return {onDiagnosis(group){
    updateBoostVisibility();
+   if(manualEnabled()&&group!==previousGroup){saveTemplate.checked=false;calculate();}
+   previousGroup=group;
    renderCtvOptions(form,group,getState());
    showSuggestion(false);
  }};
@@ -723,7 +771,7 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
    // Deliberately lazy: a visual effect must not become a mandatory module
    // in the application's startup dependency graph.
    if(createIslandLoading)return createIslandLoading;
-   createIslandLoading=import('./patient-create-island.mjs?v=6').then(({createPatientCreationIsland})=>{
+   createIslandLoading=import('./patient-create-island.mjs?v=7').then(({createPatientCreationIsland})=>{
      createIsland=createPatientCreationIsland({
        dialog,getState,notice,
        personMarkup:()=>personForm(null,{wizard:true}),
@@ -735,7 +783,7 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
          wireDiagnosis(form,group=>{ctvControl.onDiagnosis(group);chemoControl.update()});
          chemoControl.update();
        },
-       createPerson:createPersonDraft,createCourse:createCourseDraft,
+       createPerson:createPersonDraft,createCourse:createCourseWithCatalogDraft,
        onSaved:commitCreatedFromIsland
      });
      createIsland.open(source);

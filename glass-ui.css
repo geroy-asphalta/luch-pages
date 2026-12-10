@@ -2217,3 +2217,11 @@ dialog.course-icd-popup::backdrop{background:rgba(16,35,48,.13)}
  .patient-create-island .compact-course-form .course-compact-doses{flex-basis:100%}
  .patient-create-island .compact-course-form label.course-compact-dose-display{flex-basis:100%;min-height:32px}
 }
+
+/* Manual CTV is an option inside the existing selector, not another disclosure. */
+.patient-create-island .course-ctv-manual:not(.hidden){display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
+.patient-create-island .course-ctv-manual[hidden]{display:none!important}
+.patient-create-island .compact-course-form .course-ctv-save{display:flex;flex-direction:row;align-items:center;gap:7px;min-height:26px;padding:0;font-size:12px;cursor:pointer}
+.patient-create-island .course-ctv-save input[type=checkbox]{width:15px;height:15px;margin:0;accent-color:#33897b}
+.patient-create-island .course-ctv-calculation-note{font-size:12px;line-height:1.45;color:var(--clinical-subtle)}
+.patient-create-island .course-ctv-calculation-note:empty{display:none}
