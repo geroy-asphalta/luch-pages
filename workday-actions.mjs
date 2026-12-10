@@ -2,8 +2,8 @@
 import {ruProductionDays} from './ru-production-calendar.mjs';
 import {calendarDay,productionDay,isWorkingDay,calendarDayDraft,calendarDayRemoveDraft} from './work-calendar.mjs';
 import {previewChanges,schedule,addDays} from './planner.mjs';
-import {migrateHltBloodDates,chemoWarningsFor} from './chemo-schedule.mjs?v=2';
-import {reconcileChemoWorkdayDraft} from './chemo-change.mjs?v=2';
+import {migrateHltBloodDates,chemoWarningsFor} from './chemo-schedule.mjs?v=3';
+import {reconcileChemoWorkdayDraft} from './chemo-change.mjs?v=3';
 
 export function productionMonths(year){
  const months=new Map();

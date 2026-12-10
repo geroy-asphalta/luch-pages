@@ -3,7 +3,7 @@
 import {calendarDay,productionDay,effectiveDayLabel,calendarDayDraft,calendarDayRemoveDraft,isWorkingDay,baseWeekend} from './work-calendar.mjs';
 import {RU_PRODUCTION_YEARS} from './ru-production-calendar.mjs';
 import {pretty} from './planner.mjs';
-import {productionMonths,productionToggleDraft,safeWorkdayChange} from './workday-actions.mjs?v=2';
+import {productionMonths,productionToggleDraft,safeWorkdayChange} from './workday-actions.mjs?v=3';
 
 const el=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

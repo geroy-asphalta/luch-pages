@@ -1,6 +1,8 @@
 // Confirm one or more administrative HLT date changes before committing.
 // The move preview lists every infusion from the chosen one onward.
-import {chemoEventAt,chemoChangeDraft} from './chemo-change.mjs?v=2';
+import {chemoEventAt,chemoChangeDraft} from './chemo-change.mjs?v=3';
+import {reconcileChemoMakeupDraft} from './chemo-makeup.mjs?v=1';
+import {localToday} from './course-progress.mjs';
 const el=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({
  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -18,10 +20,16 @@ export function setupChemoChangeUI({getState,commitState,renderApp,notice}){
   target=null;kind=null;
  };
  function draft(){
-  return target&&chemoChangeDraft(getState(),{
-   eventId:target.id,kind,targetDate:date.value,
-   reason:reason.value.trim()
-  });
+  if(!target)return null;
+  const result=chemoChangeDraft(getState(),{eventId:target.id,kind,targetDate:date.value,reason:reason.value.trim()});
+  if(result.error)return result;
+  const makeup=reconcileChemoMakeupDraft(result.state,localToday());
+  const issues=makeup.issues.filter(x=>x.courseId===result.entry.patientId);
+  if(kind==='restore'&&issues.some(x=>x.kind==='excess'))return {error:'Восстановление превысит заданное количество ХТ. Сначала проверь дополнительное введение.'};
+  return {...result,state:makeup.state,warnings:[...result.warnings,
+   ...makeup.added.filter(x=>x.courseId===result.entry.patientId).map(x=>'Дополнительное плановое ХТ: '+x.date+'; анализ '+x.labDate+'.'),
+   ...makeup.removed.filter(x=>x.courseId===result.entry.patientId).map(x=>'Дополнительное введение '+x.date+' снято из плана.'),
+   ...issues.filter(x=>x.kind==='shortfall').map(x=>'Недостающие введения: '+x.count+'. До окончания ЛТ нет подходящих дат; проверь план.')]};
  }
  function update(){
   if(!target)return;
@@ -77,9 +85,7 @@ export function setupChemoChangeUI({getState,commitState,renderApp,notice}){
  form.addEventListener('submit',event=>{
   event.preventDefault();
   if(!target||!check.checked)return;
-  const result=chemoChangeDraft(getState(),{
-   eventId:target.id,kind,targetDate:date.value,reason:reason.value.trim()
-  });
+  const result=draft();
   if(result.error){update();return;}
   close();
   commitState(result.state);

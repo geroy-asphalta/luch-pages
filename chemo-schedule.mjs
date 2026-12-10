@@ -53,6 +53,7 @@ export function chemoWarningsFor(state,course){
     const actual=(state.events||[]).find(e=>e.patientId===course.id&&e.type==='chemo'&&e.source==='hlt'&&e.chemoIndex===i);
     return actual?.status==='cancelled'?[]:[actual?.date||baseDate];
    });
+   activeDates.push(...chemoEventsFor(state,course.id).filter(e=>e.autoMakeup&&e.status!=='cancelled'&&e.administrationOutcome!=='not-given').map(e=>e.date));
    const lastChemo=activeDates.sort().at(-1)||'';
    if(lastFraction&&lastChemo>lastFraction)results.push('Последнее введение ХТ запланировано позже последней расчётной фракции ЛТ: проверь даты.');
  }
@@ -75,7 +76,7 @@ export function applyHltPlanDraft(draft,course,previous,data){
  }
  // Keep individual manual decisions on routine edits; protect them from
  // a global change of count, mode, or first date.
- const individuallyChanged=oldEvents.some(e=>e.type==='chemo'&&(e.manualChange||['given','not-given'].includes(e.administrationOutcome)));
+ const individuallyChanged=oldEvents.some(e=>e.type==='chemo'&&(e.autoMakeup||e.manualChange||['given','not-given'].includes(e.administrationOutcome)));
  const count=Number(data.chemoCount);
  if(!Number.isInteger(count)||count<1||count>52)return {error:'Укажи количество введений ХТ: от 1 до 52.'};
  const mode=isBreastDiagnosis(course.diagnosis)?'manual':'first-fraction';

@@ -1,9 +1,9 @@
 import {MACHINES,datesForMonth,monthShift,pretty,isWeekend,schedule,labAt,action,maintenanceAdd,maintenanceRemove,maintenanceFinalCandidates,maintenanceFinalDraft,machineAt,issueWeekDraft,weekBounds,addDays} from './planner.mjs';
 import {isWorkingDay,effectiveDay,effectiveDayLabel} from './work-calendar.mjs';
-import {createWorkdayUI} from './workday-ui.mjs?v=2';
+import {createWorkdayUI} from './workday-ui.mjs?v=3';
 import {createOperationalUI} from './operations-ui.mjs';
 import {ensurePatientModel} from './patient-model.mjs';
-import {createPatientUI} from './patient-ui.mjs?v=19';
+import {createPatientUI} from './patient-ui.mjs?v=20';
 import {createCatalogUI} from './catalog-ui.mjs';
 import {currentCtvName} from './ctv-display.mjs';
 import {courseProgress,localToday,radiationSessionCompletion,dischargeCandidates,dischargeBatchDraft} from './course-progress.mjs?v=6';
@@ -21,10 +21,11 @@ import {notesColumnWidth} from './notes-column-width.mjs';
 import {initialPhoneExpanded,savePhoneExpanded,calendarPhoneHandsetIcon} from './calendar-phone-prefs.mjs?v=2';
 import {calendarTreatmentCellContent} from './calendar-event-icons.mjs?v=4';
 import {chemoAdministrationState,chemoAdministrationDraft} from './chemo-administration.mjs?v=2';
+import {reconcileChemoMakeupDraft} from './chemo-makeup.mjs?v=1';
 import {calendarMaintenanceCellContent} from './calendar-maintenance-icon.mjs';
 import {setupCalendarRangeSelection,calendarClickSelection} from './calendar-range-select.mjs?v=2';
 import {setupCalendarCellContextMenu} from './calendar-cell-context-menu.mjs?v=4';
-import {setupChemoChangeUI} from './chemo-change-ui.mjs?v=2';
+import {setupChemoChangeUI} from './chemo-change-ui.mjs?v=3';
 import {setupPatientCardDrawer} from './patient-card-drawer.mjs?v=3';
 import {createImportedDemoState,installImportedDemoRoster} from './demo-roster.mjs?v=5';
 import {installPhotoDemoRoster} from './demo-photo-roster.mjs';
@@ -76,7 +77,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const visibleCourse=p=>['active','planned'].includes(p.status)&&!state.people.find(x=>x.id===p.personId)?.archived;
 let cloudUI=null,inlineNotesUI=null,mobileUI=null,applyingRemoteState=false;
 let taskPanelOpen=false,taskShowCompleted=false,taskViewDate=localToday(),taskLastToday=localToday();
-const save=()=>{state=captureTodayTaskHistoryDraft(state,localToday()).state;localStorage.setItem(store,JSON.stringify(state));cloudUI?.localChanged();};
+const save=()=>{state=reconcileChemoMakeupDraft(state,localToday()).state;state=captureTodayTaskHistoryDraft(state,localToday()).state;localStorage.setItem(store,JSON.stringify(state));cloudUI?.localChanged();};
 function notice(message){const t=el('toast');t.textContent=message;t.classList.toggle('glass-toast-success',isGlassSuccessNotice(message));t.classList.add('show');clearTimeout(notice.timer);notice.timer=setTimeout(()=>t.classList.remove('show'),2900);}
 const dischargeTextUI=setupDischargeTextReportUI({getState:()=>state,notice});
 const cellKey=(id,date)=>id+'|'+date;
@@ -630,7 +631,7 @@ function maybeAskDischarge(){
 function renderJournal(){
  const arr=state.audit.slice().reverse();
  el('journal-list').innerHTML=arr.length?arr.map(a=>
- '<div class="list-item"><span><b>'+esc(a.patientId||a.machine||'Оборудование')+'</b> · '+esc(a.day||'')+' · '+({lab:'Кровь назначена','lab-assign':'Кровь назначена','lab-remove':'Назначение крови снято',issue:'Направление выдано','issue-undo':'Отмена выдачи направления',skip:'Пропуск',unskip:'Отмена пропуска',breakdown:'Поломка','breakdown-update':'Обновлено восстановление', 'breakdown-remove':'Отмена поломки',transfer:'Перевод аппарата','transfer-remove':'Отмена перевода','chemo-move':'Перенос капельницы','chemo-cancel':'Отмена капельницы','chemo-restore':'Восстановление капельницы','chemo-calendar-adjust':'Корректировка ХТ по рабочему календарю','chemo-administration-not-given':'ХТ не проводилась','chemo-administration-given':'Проведение ХТ подтверждено','chemo-administration-reset':'Снята ручная отметка ХТ','person-create':'Новый пациент','person-update':'Изменена карточка','person-archive':'Пациент в архиве','person-restore':'Пациент восстановлен','course-create':'Новый курс','course-update':'Изменён курс','course-archive':'Курс в архиве','course-restore':'Курс восстановлен','course-discharge':'Подтверждена выписка','course-start-auto':'Статус по первой фракции','course-discharge-early':'Досрочно завершён курс','course-discharge-deferred':'Выписка отложена','ctv-create':'Добавлена схема CTV','ctv-update':'Изменена схема CTV','ctv-hide':'CTV скрыт','ctv-show':'CTV восстановлен','ctv-reset':'CTV сброшен к исходному','chemo-plan':'План введений ХТ','calendar-day':'Рабочий календарь: дата изменена','calendar-day-remove':'Рабочий календарь: исключение удалено','patient-reorder':'Изменён порядок пациентов','patient-photo-roster':'Обновлён демонстрационный список','patient-photo-course':'Добавлены плановые курсы по снимку','maintenance-final':'Последняя фракция до ТО запланирована','maintenance-final-remove':'Исключение последней фракции до ТО снято','hlt-lab-align':'Дата анализа перед ХТ исправлена'}[a.kind]||a.kind)+(a.detail?' · '+esc(a.detail):'')+'</span><small>'+new Date(a.date).toLocaleString('ru-RU')+'</small></div>'
+ '<div class="list-item"><span><b>'+esc(a.patientId||a.machine||'Оборудование')+'</b> · '+esc(a.day||'')+' · '+({lab:'Кровь назначена','lab-assign':'Кровь назначена','lab-remove':'Назначение крови снято',issue:'Направление выдано','issue-undo':'Отмена выдачи направления',skip:'Пропуск',unskip:'Отмена пропуска',breakdown:'Поломка','breakdown-update':'Обновлено восстановление', 'breakdown-remove':'Отмена поломки',transfer:'Перевод аппарата','transfer-remove':'Отмена перевода','chemo-move':'Перенос капельницы','chemo-cancel':'Отмена капельницы','chemo-restore':'Восстановление капельницы','chemo-calendar-adjust':'Корректировка ХТ по рабочему календарю','chemo-administration-not-given':'ХТ не проводилась','chemo-administration-given':'Проведение ХТ подтверждено','chemo-administration-reset':'Снята ручная отметка ХТ','person-create':'Новый пациент','person-update':'Изменена карточка','person-archive':'Пациент в архиве','person-restore':'Пациент восстановлен','course-create':'Новый курс','course-update':'Изменён курс','course-archive':'Курс в архиве','course-restore':'Курс восстановлен','course-discharge':'Подтверждена выписка','course-start-auto':'Статус по первой фракции','course-discharge-early':'Досрочно завершён курс','course-discharge-deferred':'Выписка отложена','ctv-create':'Добавлена схема CTV','ctv-update':'Изменена схема CTV','ctv-hide':'CTV скрыт','ctv-show':'CTV восстановлен','ctv-reset':'CTV сброшен к исходному','chemo-plan':'План введений ХТ','chemo-makeup-add':'Дополнительное плановое введение ХТ','chemo-makeup-remove':'Дополнительное введение снято','calendar-day':'Рабочий календарь: дата изменена','calendar-day-remove':'Рабочий календарь: исключение удалено','patient-reorder':'Изменён порядок пациентов','patient-photo-roster':'Обновлён демонстрационный список','patient-photo-course':'Добавлены плановые курсы по снимку','maintenance-final':'Последняя фракция до ТО запланирована','maintenance-final-remove':'Исключение последней фракции до ТО снято','hlt-lab-align':'Дата анализа перед ХТ исправлена'}[a.kind]||a.kind)+(a.detail?' · '+esc(a.detail):'')+'</span><small>'+new Date(a.date).toLocaleString('ru-RU')+'</small></div>'
  ).join(''):'<div class="empty">Пока изменений нет — попробуй назначить анализы на календаре.</div>';
 }
 function setView(next){
@@ -663,7 +664,8 @@ function render(){
  // Never echo a freshly downloaded Firebase revision back to the server.
  if(!applyingRemoteState){
   const sync=syncCourseStartStatusesDraft(state,localToday());
-  if(sync.changed){state=sync.state;save();}
+  const makeup=reconcileChemoMakeupDraft(sync.state,localToday());
+  if(sync.changed||makeup.changed){state=makeup.state;save();}
  }
  const [y,m]=month.split('-');el('month').textContent=new Intl.DateTimeFormat('ru-RU',{month:'long',year:'numeric'}).format(new Date(Date.UTC(Number(y),Number(m)-1,1)));
  machineFilterUI?.sync();
@@ -804,7 +806,9 @@ function handleCalendarContextAction(which,cell){
    const decision={'chemo-not-given':'not-given','chemo-outcome-reset':'reset'}[which];
    const updated=chemoAdministrationDraft(state,{eventId:event?.id,decision},localToday());
    if(!updated.changed){notice(updated.error||'ХТ не изменена');return;}
-   state=updated.state;save();render();
+   const makeup=reconcileChemoMakeupDraft(updated.state,localToday());
+   if(decision==='reset'&&makeup.issues.some(x=>x.courseId===event.patientId&&x.kind==='excess')){notice('Сначала проверь дополнительное введение: восстановление превысит заданное количество ХТ.');return;}
+   state=makeup.state;save();render();
    notice(decision==='not-given'?'ХТ не проводилась — капельница выделена красным':
     'Ручная отметка ХТ снята — учёт по календарю восстановлен');
   }

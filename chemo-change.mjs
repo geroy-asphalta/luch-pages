@@ -36,7 +36,7 @@ export function chemoChangeDraft(state,{eventId,kind,targetDate='',reason=''}={}
  if(['given','not-given'].includes(initial.administrationOutcome))
   return {error:'Перед изменением плана ХТ сначала сними ручную отметку о проведении или пропуске.'};
  const index=initial.chemoIndex,count=Number(course.chemo?.count);
- if(!Number.isInteger(index)||!Number.isInteger(count)||index<0||index>=count)
+ if(!Number.isInteger(index)||!Number.isInteger(count)||index<0||(!initial.autoMakeup&&index>=count))
   return {error:'Не удалось определить номер введения ХТ в курсе.'};
  const currentDate=initial.date;
  const date=kind==='move'?String(targetDate??'').trim():currentDate;
@@ -55,7 +55,8 @@ if(kind==='restore'&&(!validDate(date)||!isWorkingDay(state,date)))
  }
  const affected=[];
  if(kind==='move'){
-  for(let i=index;i<count;i++){
+  const indices=[...Array.from({length:Math.max(0,count-index)},(_,n)=>index+n),...infusions.filter(e=>e.autoMakeup&&e.chemoIndex>=index).map(e=>e.chemoIndex)].sort((a,b)=>a-b);
+  for(const i of indices){
    const infusion=byIndex.get(i);
    if(!infusion)return {error:'Не найдена капельница №'+(i+1)+'. Проверь целостность плана ХТ.'};
    if(!['planned','cancelled'].includes(infusion.status))
@@ -124,7 +125,7 @@ if(kind==='restore'&&(!validDate(date)||!isWorkingDay(state,date)))
   if(affected.some(entry=>entry.status==='cancelled'))
    warnings.push('Ранее отменённые введения останутся отменёнными, но их даты в последовательности обновятся.');
  }else if(kind==='cancel'){
-  warnings.push('Отменяется только выбранное введение. Последующие даты не меняются. Связанные анализы и выданные направления остаются без изменений.');
+  warnings.push('Отменяется выбранное введение. Последующие даты не меняются. Недостающие введения планируются отдельно при наличии подходящих дат в курсе ЛТ. Связанные анализы и выданные направления сохраняются.');
  }else{
   warnings.push('Восстановление создаёт плановое введение, но не подтверждает его фактическое проведение. Проверь назначение крови.');
  }
@@ -193,13 +194,14 @@ if(kind==='restore'&&(!validDate(date)||!isWorkingDay(state,date)))
 // department calendar. The seven-day anchor is immutable; an observed
 // nonworking date is moved forward, but never used as the next anchor.
 // This operates on a new draft and aborts atomically on any unsafe change.
-export function reconcileChemoWorkdayDraft(state){
+export function reconcileChemoWorkdayDraft(state,today=new Date().toLocaleDateString('sv-SE')){
  const events=state.events||[],courses=state.patients||[];
  const byCourse=new Map(courses.map(c=>[c.id,c]));
  const changes=[];
  for(const infusion of events.filter(isInfusion)){
   const course=byCourse.get(infusion.patientId);
   if(!eligible(course,state)||!validDate(infusion.nominalDate))continue;
+  if(infusion.autoMakeup&&infusion.date<=today)continue;
   if(!['planned','cancelled'].includes(infusion.status)||
     ['given','not-given'].includes(infusion.administrationOutcome))continue; // factual history is immutable
   const newDate=effectiveChemoDate(state,infusion.nominalDate);

@@ -244,7 +244,9 @@ function chemoCourseMarkup(state,course){
  if(!chemo.firstDate)return '<p class="course-hint">ХЛТ · '+chemo.count+' введений. Ожидается дата начала ЛТ для первого ХТ.</p>';
  const dates=weeklyChemoDates(chemo.firstDate,chemo.count);
  const summary=chemoAdministrationSummary(state,course.id,localToday());
- const list=dates.map((baseDate,i)=>{
+ const extra=(state.events||[]).filter(e=>e.patientId===course.id&&e.type==='chemo'&&e.source==='hlt'&&e.autoMakeup).sort((a,b)=>a.chemoIndex-b.chemoIndex);
+ const slots=dates.map((date,i)=>({date,i})).concat(extra.map(e=>({date:e.date,i:e.chemoIndex})));
+ const list=slots.map(({date:baseDate,i})=>{
    const infusion=(state.events||[]).find(e=>e.patientId===course.id&&e.type==='chemo'&&e.source==='hlt'&&e.chemoIndex===i);
    const date=infusion?.date||baseDate;
    const linked=(state.events||[]).find(e=>e.patientId===course.id&&e.type==='lab'&&e.source==='hlt'&&e.chemoIndex===i);
@@ -253,7 +255,7 @@ function chemoCourseMarkup(state,course){
    const label=event?.status==='issued'?'направление выдано':event?.status==='todo'?'нужно оформить': 'не назначено';
    const holidayInfo=infusion?.nominalDate&&infusion.nominalDate!==date?
     ' · по 7-дневной схеме '+datestr(infusion.nominalDate)+' (перенос на рабочий день)':'';
-   const status=(infusion?.status==='cancelled'?' · отменено':infusion?.originalDate&&infusion.originalDate!==date?' · перенесено с '+datestr(infusion.originalDate):'')+holidayInfo;
+   const status=(infusion?.autoMakeup?' · дополнительное':'')+(infusion?.status==='cancelled'?' · отменено':infusion?.originalDate&&infusion.originalDate!==date?' · перенесено с '+datestr(infusion.originalDate):'')+holidayInfo;
    const outcome=chemoAdministrationState(infusion,localToday());
    const deliveryLabel={
     confirmed:'Учтена выполненной (ранняя ручная отметка)',
@@ -268,6 +270,9 @@ function chemoCourseMarkup(state,course){
    '<p class="hlt-administration-summary">Учтено выполненных: '+summary.completed+
    '; не проводилось: '+summary.notGiven+'; отменено по плану: '+summary.cancelled+
    '. Прошедшая дата учитывается автоматически, но не подтверждает клинический факт проведения.</p>'+
+   (summary.completed+summary.upcoming<summary.total?'<p class="hlt-alert">Не хватает введений до заданного количества: '+(summary.total-summary.completed-summary.upcoming)+'. Проверь доступные даты до окончания ЛТ.</p>':'')+
+   (summary.completed+summary.upcoming>summary.total?'<p class="hlt-alert">Количество введений превышает заданное. Проверь план.</p>':'')+
+   (['active','planned'].includes(course.status)&&extra.some(e=>e.status==='planned'&&e.administrationOutcome!=='not-given'&&e.date>=localToday()&&e.date>(courseProgress(state,course,localToday()).finalDate||''))?'<p class="hlt-alert">Дополнительное введение выходит за границы ЛТ. Проверь план и выданные направления.</p>':'')+
    '<div class="hlt-plan-grid">'+list+'</div>'+ 
    (chemoWarningsFor(state,course).length?'<div class="hlt-alert">'+chemoWarningsFor(state,course).map(w=>'<p>'+esc(w)+'</p>').join('')+'</div>':'')+'</details>';
 }
