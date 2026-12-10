@@ -182,18 +182,21 @@ export function setupCompactCourse(form){
  const textNode=[...scheme.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());
  if(textNode)textNode.textContent='Схема лечения · CTV';
  const manual=disclosure('course-compact-manual','Ручной ввод схемы',manualLabel);
- const source=disclosure('course-compact-source','Источник и проверка схемы',suggestion);
+ // Keep the original clinical validation output, but show only actionable warnings.
+ suggestion.classList.add('course-compact-warning','hidden');
  const doses=group('course-compact-doses',total,rod,sod);
  total.firstChild.textContent='Фракции';
- const clinical=group('course-compact-card course-compact-clinical wide',diag.box,scheme,manual.box,boost,doses,source.box);
+ const clinical=group('course-compact-card course-compact-clinical wide',diag.box,scheme,manual.box,boost,doses,suggestion);
  const identity=group('course-compact-identity wide',course,segmented);
  const schedule=group('course-compact-schedule wide',machine,start);
- const extra=disclosure('course-compact-extra wide','Дополнительные параметры',status,displayDose);
+ status.hidden=true;status.classList.add('hidden');
+ form.elements.status.value='planned';
+ const extra=disclosure('course-compact-extra wide','Дополнительные параметры',displayDose);
  notes.querySelector('textarea').rows=2;
  const memo=disclosure('course-compact-memo wide','Примечания к курсу',notes);
  // The original warning remains visible whenever the HLT controls are visible.
  chemo.append(warning);
- form.append(identity,clinical,schedule,chemo,extra.box,memo.box,actions);
+ form.append(identity,clinical,schedule,chemo,status,extra.box,memo.box,actions);
  treatment.remove();
  form.classList.add('compact-course-form');
  const update=()=>{
@@ -201,14 +204,12 @@ export function setupCompactCourse(form){
   diag.value.textContent=form.elements.diagnosis.value?selected.replace(/^Выбрано:\s*/,''):'Выбрать диагноз';
   const catalogue=form.querySelector('#ctv-quick');
   manual.value.textContent=ctv.value&&ctv.value!==catalogue.value?ctv.value:'';
-  extra.value.textContent=(form.elements.status.selectedOptions[0]?.textContent||'')+
-   (form.elements.displayDose.checked?' · доза':'');
+  extra.value.textContent=form.elements.displayDose.checked?'Накопленная доза':'Номер фракции';
   memo.value.textContent=form.elements.notes.value.trim()?'Заполнено':'Не заполнено';
   const caution=suggestion.querySelector('.ctv-caution');
   const hasTemplate=Boolean(suggestion.querySelector('.ctv-suggest-details'));
-  source.value.textContent=caution?'Проверь параметры':hasTemplate?'Из шаблона · проверь':'';
-  source.box.classList.toggle('has-caution',Boolean(caution));
-  if(caution||(!hasTemplate&&form.elements.diagnosis.value))source.box.open=true;
+  const noTemplate=Boolean(ctv.value.trim()&&!hasTemplate&&suggestion.textContent.trim());
+  suggestion.classList.toggle('hidden',!caution&&!noTemplate);
  };
  form.addEventListener('input',update);form.addEventListener('change',update);
  form.addEventListener('invalid',event=>{
@@ -353,6 +354,9 @@ export function createPatientCreationIsland({
    const form=currentCourseForm();
    if(!form||form.reportValidity&&!form.reportValidity())return;
    const data=Object.fromEntries(new FormData(form));
+   // New courses begin as planned; createCourseDraft computes active/planned
+   // from the existing first-scheduled-fraction algorithm, including holidays.
+   data.status='planned';
    data.displayDose=form.elements.displayDose.checked;
    data.boost=form.elements.boost.checked;
    data.chemoReanchor=form.elements.chemoReanchor.checked;

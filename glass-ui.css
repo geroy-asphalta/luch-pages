@@ -2157,3 +2157,41 @@ dialog.course-icd-popup::backdrop{background:rgba(16,35,48,.13)}
  .course-icd-item{grid-template-columns:53px minmax(0,1fr) 12px;gap:7px;padding:10px 8px;min-height:44px}
  .course-icd-close{width:36px;height:36px}
 }
+
+/* Refine stage 2: smaller treatment switch and dose inputs, no redundant
+   status/source block. Existing clinical warnings remain visible. */
+.patient-create-island .compact-course-form .course-compact-treatment{justify-self:end;width:min(154px,100%)}
+.patient-create-island .compact-course-form .course-compact-segments{width:100%;padding:3px;box-sizing:border-box}
+.patient-create-island .compact-course-form .course-compact-doses{
+ grid-template-columns:minmax(0,92px) repeat(2,minmax(0,158px));
+ gap:8px;justify-content:start
+}
+.patient-create-island .compact-course-form .course-compact-doses label{
+ background:none;border:0;border-radius:0;padding:0;text-align:left;gap:4px
+}
+.patient-create-island .compact-course-form .course-compact-doses input{
+ background:var(--glass-floating);border:1px solid var(--glass-stroke);
+ border-radius:9px;font-size:15px;font-weight:500;min-height:34px;
+ padding:6px 8px;text-align:left;box-sizing:border-box
+}
+.patient-create-island .compact-course-form .course-compact-warning:not(.hidden){
+ background:transparent;border:0;border-left:2px solid #ad8754;
+ border-radius:0;padding:4px 8px;margin:0;color:var(--clinical-subtle)
+}
+.patient-create-island .compact-course-form .course-compact-warning .ctv-suggest-details{display:block}
+.patient-create-island .compact-course-form .course-compact-warning .ctv-suggest-details > :not(.ctv-caution){display:none}
+.patient-create-island .compact-course-form .course-compact-warning .ctv-caution{
+ display:block;font-size:12px;line-height:1.45;margin:0
+}
+.patient-create-island .compact-course-form .course-compact-warning .ctv-caution+.ctv-caution{margin-top:4px}
+.patient-create-island .compact-course-form .course-compact-warning p{margin:0;font-size:12px;line-height:1.45}
+@media(min-width:701px){
+ .patient-create-island .compact-course-form .course-compact-identity{grid-template-columns:minmax(0,1fr) 154px}
+ .patient-create-island .compact-course-form .course-compact-segment{min-height:29px;font-size:13px}
+}
+@media(max-width:700px){
+ .patient-create-island .compact-course-form .course-compact-doses{
+  grid-template-columns:minmax(0,.75fr) repeat(2,minmax(0,1fr));gap:5px
+ }
+ .patient-create-island .compact-course-form .course-compact-doses input{font-size:16px;min-height:40px;padding:5px 6px}
+}

@@ -511,7 +511,7 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
     '<label>РОД, Гр <input name="dose" type="text" inputmode="decimal" maxlength="36" value="'+esc(dose)+'" placeholder="2,67 / 3,2"></label>'+
     '<label>СОД, Гр <input name="sod" type="text" inputmode="decimal" maxlength="36" value="'+esc(sod)+'" placeholder="40,05 / 48"></label>'+
     '<label class="patient-tt"><input name="displayDose" type="checkbox" '+(d.displayDose?'checked':'')+'> Показывать накопленную дозу вместо номера фракции</label>'+
-    '<label>Статус <select name="status">'+opts(Object.entries(COURSE_STATUSES).filter(([key])=>key!=='early_completed'),d.status)+'</select></label>'+
+    '<label'+(wizard?' hidden class="hidden"':'')+'>Статус <select name="status">'+opts(Object.entries(COURSE_STATUSES).filter(([key])=>key!=='early_completed'),d.status)+'</select></label>'+
     '<div id="chemo-fields" class="hlt-fields wide hidden"><h4>План введений ХТ</h4>'+
     '<label>Количество введений ХТ <input name="chemoCount" type="number" min="1" max="52" value="'+esc(d.chemo?.count||'')+'" placeholder="Укажи количество"></label>'+
     '<label id="chemo-manual-date" class="hidden">Дата первого введения ХТ (C50) <input name="chemoFirstDate" type="date" value="'+esc(d.chemo?.mode==='manual'?d.chemo.firstDate||'':'')+'"></label>'+
@@ -723,7 +723,7 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
    // Deliberately lazy: a visual effect must not become a mandatory module
    // in the application's startup dependency graph.
    if(createIslandLoading)return createIslandLoading;
-   createIslandLoading=import('./patient-create-island.mjs?v=4').then(({createPatientCreationIsland})=>{
+   createIslandLoading=import('./patient-create-island.mjs?v=5').then(({createPatientCreationIsland})=>{
      createIsland=createPatientCreationIsland({
        dialog,getState,notice,
        personMarkup:()=>personForm(null,{wizard:true}),
