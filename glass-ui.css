@@ -17,7 +17,7 @@ dialog.patient-create-island.patient-create-is-animating{
  will-change:transform,opacity;
 }
 dialog.patient-create-island[open]{display:flex;flex-direction:column}
-dialog.patient-create-island.is-course{width:min(620px,calc(100vw - 24px))}
+dialog.patient-create-island.is-course{width:min(840px,calc(100vw - 32px))}
 dialog.patient-create-island::backdrop{
  background:rgba(16,35,48,.20);
  -webkit-backdrop-filter:none;backdrop-filter:none
@@ -2015,4 +2015,91 @@ html[data-theme="dark"] .course-compact-source.has-caution>.course-compact-summa
 }
 @media(prefers-reduced-motion:reduce){
  .course-compact-segment,.course-compact-summary::after{transition:none}
+}
+
+/* Readable course card: preserve compact grouping, not compact typography.
+   Stage 1 and ordinary course editing are intentionally untouched. */
+.patient-create-island .compact-course-form .course-compact-diagnosis>.course-compact-summary{
+ display:grid;grid-template-columns:minmax(0,1fr) 12px;gap:4px 12px;
+ align-items:center;padding:11px 14px;border:1px solid var(--glass-stroke);
+ border-radius:12px;background:var(--glass-floating);min-height:64px
+}
+.patient-create-island .compact-course-form .course-compact-diagnosis .course-compact-caption{
+ grid-column:1;grid-row:1;font-size:12px;color:var(--clinical-subtle)
+}
+.patient-create-island .compact-course-form .course-compact-diagnosis .course-compact-value{
+ grid-column:1;grid-row:2;text-align:left;white-space:normal;overflow:visible;
+ overflow-wrap:anywhere;text-overflow:clip;line-height:1.4;font-size:16px;
+ font-weight:700;color:var(--clinical-ink);opacity:1
+}
+.patient-create-island .compact-course-form .course-compact-diagnosis>.course-compact-summary::after{
+ grid-column:2;grid-row:1 / span 2;justify-self:center;width:9px;height:9px
+}
+.patient-create-island .compact-course-form .course-compact-diagnosis>.course-compact-summary:is(:hover,:focus-visible){
+ border-color:var(--glass-stroke-hover)
+}
+.patient-create-island .compact-course-form .icd-field{background:var(--glass-floating);border-color:var(--glass-stroke);padding:12px}
+.patient-create-island .compact-course-form .icd-field>label{font-size:13px;margin-bottom:6px;color:var(--clinical-ink)}
+.patient-create-island .compact-course-form .icd-field>input[type=search]{font-size:16px;min-height:44px}
+.patient-create-island .compact-course-form .icd-list,.patient-create-island .compact-course-form .icd-subpanel{
+ background:var(--glass-control);border-color:var(--glass-stroke);border-radius:11px
+}
+.patient-create-island .compact-course-form .icd-list-head{
+ font-size:12px;color:var(--clinical-subtle);background:var(--glass-floating);padding:10px 12px
+}
+.patient-create-island .compact-course-form .icd-group{
+ color:var(--clinical-ink);font-size:14px;gap:11px;padding:11px 12px;
+ border-bottom:1px solid var(--glass-stroke);min-height:43px
+}
+.patient-create-island .compact-course-form .icd-group strong{font-size:14px;min-width:36px;color:var(--clinical-ink)}
+.patient-create-island .compact-course-form .icd-group span{min-width:0;overflow-wrap:anywhere;line-height:1.4}
+.patient-create-island .compact-course-form .icd-group:hover{background:var(--glass-control-hover)}
+.patient-create-island .compact-course-form .icd-group.active{
+ background:var(--glass-check-bg);color:var(--glass-check-fg);box-shadow:inset 3px 0 0 var(--glass-check-fg)
+}
+.patient-create-island .compact-course-form .icd-group.active strong{color:inherit}
+.patient-create-island .compact-course-form .icd-subpanel{padding:12px}
+.patient-create-island .compact-course-form .icd-subpanel :is(label,.icd-sub-title){font-size:13px;color:var(--clinical-ink);line-height:1.4}
+.patient-create-island .compact-course-form .icd-subpanel small,
+.patient-create-island .compact-course-form .icd-subpanel .muted{font-size:12px;line-height:1.5;color:var(--clinical-subtle)}
+.patient-create-island .compact-course-form .icd-current{
+ background:var(--glass-check-bg);color:var(--glass-check-fg);font-size:14px;
+ font-weight:650;line-height:1.45;overflow-wrap:anywhere;padding:10px 12px
+}
+@media(min-width:701px){
+ .patient-create-island.is-course .patient-create-island-head{padding:20px 24px 8px}
+ .patient-create-island.is-course .patient-create-island-heading h2{font-size:24px}
+ .patient-create-island.is-course .patient-create-island-heading p{font-size:15px}
+ .patient-create-island.is-course .patient-create-progress{padding:7px 24px 13px;font-size:13px}
+ .patient-create-island.is-course .patient-create-island-scroll{padding:0 22px 18px}
+ .patient-create-island .compact-course-form{gap:12px}
+ .compact-course-form :is(.course-compact-identity,.course-compact-schedule){gap:12px}
+ .compact-course-form .course-compact-card{padding:15px;gap:10px}
+ .patient-create-island .compact-course-form label,.course-compact-label{font-size:13px;gap:6px}
+ .patient-create-island .compact-course-form :is(input:not([type="checkbox"]),select,textarea){
+  font-size:15px;min-height:42px;padding:9px 12px
+ }
+ .course-compact-segment{font-size:15px;min-height:35px}
+ .course-compact-summary{font-size:14px;min-height:40px;padding:9px 12px}
+ .course-compact-value{font-size:13px}
+ .course-compact-manual .course-compact-summary,.course-compact-source .course-compact-summary{font-size:13px;min-height:34px}
+ .patient-create-island .compact-course-form .course-compact-diagnosis .course-compact-caption{font-size:13px}
+ .patient-create-island .compact-course-form .course-compact-diagnosis .course-compact-value{font-size:18px}
+ .compact-course-form .icd-picker{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px;margin-top:10px}
+ .patient-create-island .compact-course-form .icd-list{max-height:min(320px,36dvh)}
+ .patient-create-island .compact-course-form .icd-group{font-size:15px;min-height:46px}
+ .patient-create-island .compact-course-form .icd-group strong{font-size:16px}
+ .course-compact-done{font-size:14px;min-height:38px;padding:8px 20px}
+ .compact-course-form .course-compact-doses{gap:10px}
+ .patient-create-island .compact-course-form .course-compact-doses label{padding:9px 8px 6px}
+ .patient-create-island .compact-course-form .course-compact-doses input{font-size:21px;min-height:38px;padding:4px}
+ .compact-course-form .ctv-dose-suggestion{font-size:13px;padding:10px}
+ .compact-course-form .ctv-dose-suggestion small,.compact-course-form .ctv-dose-suggestion .ctv-caution{font-size:12px}
+ .compact-course-form .patient-hlt-note{font-size:12px;line-height:1.5}
+ .patient-create-island .compact-course-form .patient-form-actions button{font-size:14px;min-height:42px;padding:9px 18px}
+}
+@media(max-width:700px){
+ .patient-create-island .compact-course-form .icd-list{max-height:210px}
+ .patient-create-island .compact-course-form .course-compact-diagnosis>.course-compact-summary{padding:9px 10px}
+ .patient-create-island .compact-course-form .icd-field{padding:8px}
 }
