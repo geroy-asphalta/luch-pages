@@ -14,7 +14,7 @@ import {labSingleButtonDraft} from './lab-batch-preview.mjs';
 import {labButtonIntent,issueButtonIntent,skipButtonIntent,calendarActionIcon} from './calendar-action-ui.mjs?v=5';
 import {scrollCalendarToWeek,calendarWindowDates,enableCalendarHorizontalWheel} from './calendar-viewport.mjs?v=8';
 import {calendarContact} from './calendar-contact.mjs';
-import {setupCalendarInlineNotes} from './calendar-note-inline.mjs?v=2';
+import {setupCalendarInlineNotes} from './calendar-note-inline.mjs?v=3';
 import {calendarElnIndicator} from './calendar-eln-indicator.mjs?v=2';
 import {calendarPatientNameParts} from './calendar-patient-name.mjs?v=2';
 import {notesColumnWidth} from './notes-column-width.mjs';
