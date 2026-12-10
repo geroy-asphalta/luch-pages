@@ -284,7 +284,7 @@ function renderCtvOptions(form,group='',state=null){
  const label=!group?'Сначала выбери диагноз (МКБ-10)':
    matching.length?'Выбрать CTV для '+group+' ('+matching.length+')':'Для '+group+' пока нет CTV в справочнике';
  const manual=form.classList?.contains('compact-course-form')===true;
- select.innerHTML='<option value="">'+esc(label)+'</option>'+
+ select.innerHTML='<option value=""'+(manual?' hidden disabled':'')+'>'+esc(label)+'</option>'+
    matching.map(x=>'<option value="'+esc(x.name)+'">'+esc(x.name)+'</option>').join('')+
    (manual&&group?'<option value="'+MANUAL_CTV+'">Ввести вручную…</option>':'');
  select.disabled=manual?!group:!matching.length;
