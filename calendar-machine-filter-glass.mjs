@@ -12,6 +12,10 @@ export function machineFilterMoveIndex(index,key,length){
  if(key==='ArrowUp')return (index-1+length)%length;
  return index;
 }
+export function machineFilterMenuLeft(rect,width,viewportWidth,margin=8){
+ const center=rect.left+rect.width/2;
+ return Math.round(Math.max(margin,Math.min(center-width/2,viewportWidth-width-margin)));
+}
 export function setupMachineFilterGlass(select){
  if(!select?.parentNode||!select.ownerDocument)return null;
  const doc=select.ownerDocument,view=doc.defaultView;
@@ -83,9 +87,10 @@ export function setupMachineFilterGlass(select){
   const above=spaceBelow<expected&&spaceAbove>spaceBelow;
   const available=Math.max(70,Math.min(320,(above?spaceAbove:spaceBelow)));
   menu.style.maxHeight=Math.round(available)+'px';
-  menu.style.minWidth=Math.max(180,Math.ceil(rect.width))+'px';
+  menu.style.minWidth=Math.min(Math.max(180,Math.ceil(rect.width)),view.innerWidth-2*margin)+'px';
+  menu.style.maxWidth=Math.max(0,view.innerWidth-2*margin)+'px';
   const width=menu.offsetWidth||rect.width;
-  menu.style.left=Math.round(Math.max(margin,Math.min(rect.right-width,view.innerWidth-width-margin)))+'px';
+  menu.style.left=machineFilterMenuLeft(rect,width,view.innerWidth,margin)+'px';
   const top=above?rect.top-gap-menu.offsetHeight:rect.bottom+gap;
   menu.style.top=Math.round(Math.max(margin,top))+'px';
   menu.dataset.side=above?'top':'bottom';
