@@ -62,9 +62,9 @@ export function dischargeCandidates(state,today=localToday()){
  }
  return candidates;
 }
-// A YES is an explicit user attestation for the last fraction, not an automatic
-// inference from the date. It finishes this course but NEVER archives the whole
-// person, since other courses may exist.
+// A past final fraction is already counted by the calendar; discharge is a
+// separate administrative decision. Same-day discharge retains its existing
+// explicit last-fraction attestation. Never archive the whole person.
 export function dischargeDecisionDraft(state,courseId,{decision,today=localToday(),confirmFinal=false}={}){
  if(!['yes','no'].includes(decision))return {error:'Выбери «Выписываем» или «Не выписываем».'};
  const course=(state.patients||[]).find(c=>c.id===courseId);
@@ -72,18 +72,19 @@ export function dischargeDecisionDraft(state,courseId,{decision,today=localToday
  const progress=courseProgress(state,course,today);
  if(!progress.finalDate||progress.finalDate>today)
   return {error:'Последняя плановая фракция ещё не наступила или дата курса неизвестна.'};
- if(decision==='yes'&&!confirmFinal)return {error:'Перед выпиской подтверди, что последняя фракция действительно проведена и данные сверены.'};
+ if(decision==='yes'&&!progress.completedByCalendar&&!confirmFinal)return {error:'Перед выпиской подтверди, что последняя фракция действительно проведена и данные сверены.'};
  const next=JSON.parse(JSON.stringify(state)),updated=next.patients.find(x=>x.id===courseId);
  const now=new Date().toISOString();
  updated.dischargeReview={
-   decision,finalDate:progress.finalDate,reviewedAt:now,operatorConfirmedLastFraction:decision==='yes'&&Boolean(confirmFinal),
+   decision,finalDate:progress.finalDate,reviewedAt:now,operatorConfirmedLastFraction:decision==='yes'&&!progress.completedByCalendar&&Boolean(confirmFinal),
+   completionSource:decision==='yes'?(progress.completedByCalendar?'calendar':'operator'):null,
    elapsedAtDecision:Math.min(progress.total,progress.elapsed+(decision==='yes'&&progress.finalToday?1:0))
  };
  if(decision==='yes')updated.status='completed';
  (next.audit??=[]).push({
   date:now,kind:decision==='yes'?'course-discharge':'course-discharge-deferred',
   patientId:courseId,day:progress.finalDate,
-  detail:updated.courseName+' · '+(decision==='yes'?'Курс завершён после явного подтверждения последней фракции':'Выписку отложили; курс остаётся активным')
+  detail:updated.courseName+' · '+(decision==='yes'?(progress.completedByCalendar?'Выписка подтверждена; фракции учтены по календарю':'Курс завершён после явного подтверждения последней фракции'):'Выписку отложили; курс остаётся активным')
  });
  return {state:next,entry:updated,decision};
 }

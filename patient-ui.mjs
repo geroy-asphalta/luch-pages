@@ -208,17 +208,12 @@ function animateCourseBarUpdates(root,previous){
   for(const {segment,target} of updates)if(segment.isConnected)segment.style.width=target;
  });
 }
-// LT retains separate verified/calendar colours; HT uses one automatic count.
+// Both progress bars show one administrative count, with exceptions handled manually.
 function courseProgressRow(label,metric,{chemo=false}={}){
  const value=metric.counted;
- const caption=chemo?
-  'Прошедшие даты учтены автоматически; пропуски исключаются вручную':
-  'Подтверждено: '+metric.confirmed+' · по календарю: '+metric.inferred;
+ const caption='Прошедшие даты учтены автоматически; пропуски исключаются вручную';
  const percent=n=>Number(n).toFixed(2)+'%';
- const bars=chemo?
-  '<span class="course-progress-inferred" style="width:'+percent(metric.confirmedPercent+metric.inferredPercent)+'"></span>':
-  '<span class="course-progress-confirmed" style="width:'+percent(metric.confirmedPercent)+'"></span>'+
-  '<span class="course-progress-inferred" style="width:'+percent(metric.inferredPercent)+'"></span>';
+ const bars='<span class="course-progress-inferred" style="width:'+percent(metric.confirmedPercent+metric.inferredPercent)+'"></span>';
  return '<div class="course-progress-item">'+
    '<div class="course-progress-label"><span>'+esc(label)+'</span><strong>'+value+' / '+metric.total+'</strong></div>'+
    '<div class="course-progress-track" role="progressbar" aria-label="'+esc(label+' (учёт по календарю)')+

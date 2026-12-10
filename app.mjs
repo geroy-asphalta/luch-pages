@@ -3,10 +3,10 @@ import {isWorkingDay,effectiveDay,effectiveDayLabel} from './work-calendar.mjs';
 import {createWorkdayUI} from './workday-ui.mjs?v=2';
 import {createOperationalUI} from './operations-ui.mjs';
 import {ensurePatientModel} from './patient-model.mjs';
-import {createPatientUI} from './patient-ui.mjs?v=18';
+import {createPatientUI} from './patient-ui.mjs?v=19';
 import {createCatalogUI} from './catalog-ui.mjs';
 import {currentCtvName} from './ctv-display.mjs';
-import {courseProgress,localToday,radiationSessionCompletion,dischargeCandidates,dischargeBatchDraft} from './course-progress.mjs?v=5';
+import {courseProgress,localToday,radiationSessionCompletion,dischargeCandidates,dischargeBatchDraft} from './course-progress.mjs?v=6';
 import {activePatientCount,todayTasks,toggleTodayTaskDraft,tasksForDate,captureTodayTaskHistoryDraft} from './today-tasks.mjs?v=6';
 import {orderedPersonIds,comparePatientEntries,reorderPatientDraft} from './patient-order.mjs';
 import {setupPatientReordering} from './patient-drag.mjs?v=2';
@@ -578,7 +578,7 @@ function showDischargeDialog(courseId=null){
  const postponed=entries.filter(({course})=>course.dischargeReview?.decision==='no').length;
  const intro=overdue||postponed
   ?'Ожидают решения о выписке: '+entries.length+' курс(а), из них '+overdue+
-    ' с прошедшей плановой датой и '+postponed+' с ранее отложенной выпиской. Для этих пациентов галочки сняты. Проверь последнюю фракцию и выбери, кого выписываем; остальные останутся в напоминаниях.'
+    ' с прошедшей плановой датой и '+postponed+' с ранее отложенной выпиской. Для этих пациентов галочки сняты. Прошедшие плановые фракции уже учтены. Выбери, кого выписываем; остальные останутся в напоминаниях.'
   :'Отметь тех, кого выписываем. По умолчанию выбраны все '+entries.length+' курс(а). Сними галочку, если выписку нужно отложить.';
  el('discharge-info').innerHTML='<p class="discharge-list-intro">'+intro+'</p>'+
   '<div class="discharge-list">'+entries.map(({course,person,progress})=>{
@@ -589,7 +589,7 @@ function showDischargeDialog(courseId=null){
    return '<label class="discharge-choice"><input type="checkbox" data-discharge-course="'+esc(course.id)+'"'+checked+'>'+
     '<span class="discharge-choice-content"><b>'+esc(person?.name||course.name)+'</b><span>'+esc(course.courseName||'Курс')+
     ' · '+esc(course.machine)+' · '+esc(progress.finalDate)+' · '+progress.total+' фр.</span>'+
-    (progress.finalDate<today?'<small class="discharge-deferred">Ранее запланированная дата последней фракции. Требуется решение врача.</small>':'')+
+    (progress.finalDate<today?'<small class="discharge-deferred">Последняя плановая фракция учтена по календарю. Требуется решение о выписке.</small>':'')+
     (chemoAfter?'<small class="discharge-deferred">По плану ХЛТ есть введения ХТ после последней фракции ЛТ. Проверь план до выписки.</small>':'')+
     (course.dischargeReview?.decision==='no'?'<small class="discharge-deferred">Ранее выписка была отложена.</small>':'')+
     '</span></label>';
