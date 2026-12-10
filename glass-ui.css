@@ -8,16 +8,19 @@ dialog.patient-create-island{
  border:1px solid var(--glass-stroke);border-radius:22px;
  color:inherit;background:var(--glass-floating);
  box-shadow:0 24px 75px rgba(17,48,65,.27),inset 0 1px 0 var(--glass-top);
- -webkit-backdrop-filter:blur(20px) saturate(1.2);
- backdrop-filter:blur(20px) saturate(1.2);
+ -webkit-backdrop-filter:blur(8px) saturate(1.08);
+ backdrop-filter:blur(8px) saturate(1.08);
  overflow:hidden;
- transition:width 330ms cubic-bezier(.18,1,.28,1);
+ /* Width switches once; JS performs a compositor-only FLIP on desktop. */
+}
+dialog.patient-create-island.patient-create-is-animating{
+ will-change:transform,opacity;
 }
 dialog.patient-create-island[open]{display:flex;flex-direction:column}
 dialog.patient-create-island.is-course{width:min(770px,calc(100vw - 24px))}
 dialog.patient-create-island::backdrop{
  background:rgba(16,35,48,.20);
- -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)
+ -webkit-backdrop-filter:none;backdrop-filter:none
 }
 .patient-create-island-head{
  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
@@ -95,11 +98,11 @@ dialog.patient-create-island::backdrop{
 .patient-create-island .patient-create-next:hover{background:#26786b!important}
 .patient-create-island .patient-create-person-step:not(.hidden),
 .patient-create-island .patient-create-course-step:not(.hidden){
- animation:patient-create-content-enter 290ms cubic-bezier(.18,1,.28,1) both;
+ animation:patient-create-content-enter 140ms cubic-bezier(.18,1,.28,1) both;
 }
 @keyframes patient-create-content-enter{
- from{opacity:0;transform:translateX(12px)}
- to{opacity:1;transform:translateX(0)}
+ from{opacity:0;transform:translate3d(6px,0,0)}
+ to{opacity:1;transform:translate3d(0,0,0)}
 }
 .patient-create-discard{
  margin:0 20px 16px;padding:12px 14px;
@@ -137,9 +140,14 @@ html[data-theme="dark"] dialog.patient-create-island{
  .patient-create-island .patient-form-actions{flex-wrap:wrap}
  .patient-create-island .patient-form-actions button{flex:1}
  .patient-create-island-heading h2{font-size:18px}
+ /* Mobile GPU budget: preserve the glass tint, border and shadow without
+    blurring the large live calendar behind a moving modal. */
+ dialog.patient-create-island{
+  -webkit-backdrop-filter:none;backdrop-filter:none
+ }
 }
 @media(prefers-reduced-motion:reduce){
- dialog.patient-create-island{transition:none!important}
+ dialog.patient-create-island{will-change:auto!important}
  .patient-create-island :is(.patient-create-person-step,.patient-create-course-step){
   animation:none!important
  }

@@ -3,6 +3,7 @@
 // Never save the person on Next: Save is the one atomic commit for person + course.
 const el=(root,selector)=>root.querySelector(selector);
 const reduced=win=>{try{return win.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch{return true;}};
+const OPEN_MS=230,CLOSE_MS=170,STEP_MS=165;
 export function createPatientCreationIsland({
  dialog,doc=document,win=window,getState,personMarkup,courseMarkup,
  bindPerson,bindCourse,createPerson,createCourse,onSaved,notice
@@ -24,6 +25,7 @@ export function createPatientCreationIsland({
   ++token;
   if(timer!==null){win.clearTimeout(timer);timer=null;}
   if(animation){try{animation.cancel();}catch{}animation=null;}
+  dialog.classList.remove('patient-create-is-animating');
  };
  function framePair(){
   const a=sourceRect(),b=dialog.getBoundingClientRect();
@@ -31,22 +33,22 @@ export function createPatientCreationIsland({
   const compact={transform:'translate3d('+(a.left-b.left)+'px,'+(a.top-b.top)+'px,0) scale('+
     Math.max(.07,Math.min(1,a.width/b.width))+','+
     Math.max(.07,Math.min(1,a.height/b.height))+')',
-   transformOrigin:'top left',opacity:.25,borderRadius:'999px'};
+   transformOrigin:'top left',opacity:.30};
   const full={transform:'translate3d(0,0,0) scale(1,1)',
-   transformOrigin:'top left',opacity:1,borderRadius:'22px'};
+   transformOrigin:'top left',opacity:1};
   return [compact,full];
  }
  function animate(reverse,complete){
   if(reduced(win)||typeof dialog.animate!=='function')return false;
   const frames=framePair();
   if(!frames)return false;
-  const duration=reverse?270:380;
+  const duration=reverse?CLOSE_MS:OPEN_MS;
   let motion;
   try{motion=dialog.animate(reverse?frames.slice().reverse():frames,{
    duration,easing:reverse?'cubic-bezier(.4,0,.7,1)':'cubic-bezier(.18,1,.28,1)',fill:'both'
   });}catch{return false;}
   if(!motion)return false;
-  animation=motion;const current=++token;
+  animation=motion;dialog.classList.add('patient-create-is-animating');const current=++token;
   const finish=()=>{
    if(token!==current)return;
    clearAnimation();complete();
@@ -54,6 +56,35 @@ export function createPatientCreationIsland({
   motion.finished?.then(finish,()=>{});
   timer=win.setTimeout(finish,duration+100);
   return true;
+ }
+ // One layout change, then a short compositor-only FLIP: unlike animating
+ // CSS width every frame, this does not continuously reflow the large CTV form.
+ function animateStepResize(previous){
+  if(reduced(win)||typeof dialog.animate!=='function'||!previous)return;
+  const after=dialog.getBoundingClientRect();
+  if(!after.width||!after.height)return;
+  const dx=previous.left-after.left,dy=previous.top-after.top;
+  const scaleX=previous.width/after.width,scaleY=previous.height/after.height;
+  if(Math.abs(dx)<1&&Math.abs(dy)<1&&Math.abs(scaleX-1)<.01&&Math.abs(scaleY-1)<.01)return;
+  const frames=[
+   {transform:'translate3d('+dx+'px,'+dy+'px,0) scale('+scaleX+','+scaleY+')',
+    transformOrigin:'top left'},
+   {transform:'translate3d(0,0,0) scale(1,1)',transformOrigin:'top left'}
+  ];
+  let motion;
+  try{motion=dialog.animate(frames,{
+   duration:STEP_MS,easing:'cubic-bezier(.18,1,.28,1)',fill:'both'
+  });}catch{return;}
+  if(!motion)return;
+  animation=motion;
+  dialog.classList.add('patient-create-is-animating');
+  const current=++token;
+  const finish=()=>{
+   if(token!==current)return;
+   clearAnimation();
+  };
+  motion.finished?.then(finish,()=>{});
+  timer=win.setTimeout(finish,STEP_MS+80);
  }
  function focusSource(){
   const target=source?.isConnected===false?doc.getElementById('calendar-add-patient'):source;
@@ -115,6 +146,9 @@ export function createPatientCreationIsland({
   dirty=false;close({force:true});
  }
  function displayStep(next){
+  // Cancel an unfinished open morph before measuring the current size.
+  clearAnimation();
+  const previous=dialog.open?dialog.getBoundingClientRect():null;
   stage=next;
   personStep.classList.toggle('hidden',next!==1);
   courseStep.classList.toggle('hidden',next!==2);
@@ -126,6 +160,7 @@ export function createPatientCreationIsland({
   secondStep?.setAttribute('aria-current',next===2?'step':'false');
   discard.classList.add('hidden');
   dialog.querySelector('.patient-create-island-scroll')?.scrollTo?.({top:0,behavior:'instant'});
+  animateStepResize(previous);
   const first=next===1?currentPersonForm()?.elements.name:currentCourseForm()?.elements.courseName;
   try{first?.focus?.({preventScroll:true});}catch{first?.focus?.();}
  }
