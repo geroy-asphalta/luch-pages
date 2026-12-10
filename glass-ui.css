@@ -1946,3 +1946,10 @@ html[data-theme="dark"] .workspace[data-panel="calendar"] .calendar-toolbar-righ
   box-shadow:none
  }
 }
+
+/* Patient notes are primary information; keep empty cells and controls muted. */
+.workspace[data-panel="calendar"] .calendar tbody td.calendar-notes .calendar-note-value{
+ color:var(--clinical-ink);
+ font-size:11px;
+ font-weight:650
+}
