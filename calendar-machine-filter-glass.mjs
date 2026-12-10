@@ -17,7 +17,8 @@ export function setupMachineFilterGlass(select){
  const doc=select.ownerDocument,view=doc.defaultView;
  if(!view)return null;
  const choices=machineFilterChoices(select);
- if(!choices.length)return null;
+ const mobileIcon=doc.querySelector('#mobile-filter-control .mobile-linac-icon');
+ if(!choices.length||!mobileIcon)return null;
  const root=doc.createElement('span');
  root.className='machine-filter-glass';
  select.parentNode.insertBefore(root,select);
@@ -28,12 +29,10 @@ export function setupMachineFilterGlass(select){
  trigger.setAttribute('aria-expanded','false');
  trigger.setAttribute('aria-label','Фильтр по установке');
  trigger.setAttribute('aria-controls','machine-filter-glass-list');
- const label=doc.createElement('span');
- label.className='machine-filter-label';
- const chevron=doc.createElement('span');
- chevron.className='machine-filter-chevron';chevron.setAttribute('aria-hidden','true');
- chevron.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
- trigger.append(label,chevron);
+ // Reuse the exact iPhone LINAC drawing, so the two controls never diverge.
+ const icon=mobileIcon.cloneNode(true);
+ icon.classList.add('machine-filter-icon');
+ trigger.appendChild(icon);
  root.appendChild(trigger);
  // The toolbar is inside an overflow:hidden workspace, so float the menu
  // on the document surface rather than clipping it inside the table wrapper.
@@ -66,7 +65,9 @@ export function setupMachineFilterGlass(select){
  const selectedIndex=()=>Math.max(0,choices.findIndex(item=>item.value===select.value));
  function sync(){
   const index=selectedIndex();
-  label.textContent=choices[index].label;
+  trigger.title=choices[index].label;
+  trigger.setAttribute('aria-label','Фильтр по установке: '+choices[index].label);
+  root.dataset.filtered=String(Boolean(select.value));
   buttons.forEach((item,i)=>{
    item.dataset.selected=String(index===i);
    item.setAttribute('aria-selected',String(index===i));
@@ -82,9 +83,9 @@ export function setupMachineFilterGlass(select){
   const above=spaceBelow<expected&&spaceAbove>spaceBelow;
   const available=Math.max(70,Math.min(320,(above?spaceAbove:spaceBelow)));
   menu.style.maxHeight=Math.round(available)+'px';
-  menu.style.minWidth=Math.ceil(rect.width)+'px';
+  menu.style.minWidth=Math.max(180,Math.ceil(rect.width))+'px';
   const width=menu.offsetWidth||rect.width;
-  menu.style.left=Math.round(Math.max(margin,Math.min(rect.left,view.innerWidth-width-margin)))+'px';
+  menu.style.left=Math.round(Math.max(margin,Math.min(rect.right-width,view.innerWidth-width-margin)))+'px';
   const top=above?rect.top-gap-menu.offsetHeight:rect.bottom+gap;
   menu.style.top=Math.round(Math.max(margin,top))+'px';
   menu.dataset.side=above?'top':'bottom';
