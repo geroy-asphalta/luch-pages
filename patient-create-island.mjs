@@ -188,7 +188,7 @@ export function setupCompactCourse(form){
  const calcNote=make('div','course-ctv-calculation-note');calcNote.setAttribute('aria-live','polite');
  // Keep the original clinical validation output, but show only actionable warnings.
  suggestion.classList.add('course-compact-warning','hidden');
- const doses=group('course-compact-doses',total,rod,sod);
+ const doses=group('course-compact-doses',rod,sod,total);
  total.firstChild.textContent='Фракции';
  displayDose.classList.add('course-compact-dose-display');
  const boostText=[...boost.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());

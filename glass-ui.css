@@ -2588,3 +2588,11 @@ html[data-theme="dark"] #patient-card-dialog .course-type-hlt{color:#eadbff;back
 @media(forced-colors:active){
  #patient-card-dialog .course-type-hlt{outline:1px solid currentColor;outline-offset:-1px}
 }
+
+/* Desktop ICD picker: keep the glass border and shadow, but use an opaque
+   reading surface so the underlying course form never shows through. */
+@media(min-width:701px){
+ dialog.course-icd-popup{background:#f8fafc}
+ html[data-theme="dark"] dialog.course-icd-popup{background:#202e3a}
+ dialog.course-icd-popup::backdrop{background:rgba(16,35,48,.20)}
+}

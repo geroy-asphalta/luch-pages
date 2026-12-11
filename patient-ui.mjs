@@ -540,7 +540,7 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
     '<label>ЭЛН <select name="eln" class="eln-select '+elnClass(eln)+'">'+opts([['','Не выбрано'],['Да','Да'],['Нет','Нет']],eln)+'</select></label>'+
     '<label>Телефон <input name="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="+7 (999) 123-45-67" value="'+esc(formatPhoneRU(p?.phone||''))+'" maxlength="18"></label>'+
     '<label class="wide">Примечания <textarea name="notes" maxlength="500" rows="3">'+esc(p?.notes||'')+'</textarea></label>'+
-    (wizard?'<div class="patient-form-actions patient-create-form-actions"><button type="button" class="primary" data-create-person-save>Сохранить</button><button type="button" class="patient-create-next" data-create-next>Далее →</button><button type="button" data-create-cancel>Отмена</button></div>':
+    (wizard?'<div class="patient-form-actions patient-create-form-actions"><button type="button" data-create-cancel>Отмена</button><button type="button" class="primary" data-create-person-save>Сохранить</button><button type="button" class="patient-create-next" data-create-next>Далее →</button></div>':
      '<div class="patient-form-actions"><button type="submit" class="primary">Сохранить</button><button type="button" id="patient-edit-cancel">Отмена</button></div>')+
     '</form>';
  }
@@ -576,9 +576,9 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
     '<div id="ctv-dose-suggestion" class="ctv-dose-suggestion wide" aria-live="polite"></div>'+
     '<label>Аппарат <select name="machine" required>'+(d.machine?'':'<option value="" selected disabled>Выбери аппарат</option>')+opts(MACHINES.map(x=>[x,x]),d.machine)+'</select></label>'+
     '<label>Начало ЛТ (можно оставить пустым) <input name="start" type="date" value="'+esc(d.start||'')+'"></label>'+
-    '<label>Количество фракций <input name="total" type="number" min="1" max="100" value="'+esc(d.total)+'" required></label>'+
     '<label>РОД, Гр <input name="dose" type="text" inputmode="decimal" maxlength="36" value="'+esc(dose)+'" placeholder="2,67 / 3,2"></label>'+
     '<label>СОД, Гр <input name="sod" type="text" inputmode="decimal" maxlength="36" value="'+esc(sod)+'" placeholder="40,05 / 48"></label>'+
+    '<label>Количество фракций <input name="total" type="number" min="1" max="100" value="'+esc(d.total)+'" required></label>'+
     '<label class="patient-tt"><input name="displayDose" type="checkbox" '+(d.displayDose?'checked':'')+'> Показывать накопленную дозу вместо номера фракции</label>'+
     '<label'+(wizard?' hidden class="hidden"':'')+'>Статус <select name="status">'+opts(Object.entries(COURSE_STATUSES).filter(([key])=>key!=='early_completed'),d.status)+'</select></label>'+
     '<div id="chemo-fields" class="hlt-fields wide hidden"><h4>План введений ХТ</h4>'+
@@ -844,7 +844,7 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
    // Deliberately lazy: a visual effect must not become a mandatory module
    // in the application's startup dependency graph.
    if(createIslandLoading)return createIslandLoading;
-   createIslandLoading=import('./patient-create-island.mjs?v=10').then(({createPatientCreationIsland})=>{
+   createIslandLoading=import('./patient-create-island.mjs?v=11').then(({createPatientCreationIsland})=>{
      createIsland=createPatientCreationIsland({
        dialog,getState,notice,
        personMarkup:()=>personForm(null,{wizard:true}),
