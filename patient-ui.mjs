@@ -9,7 +9,7 @@ import {currentCtvName} from './ctv-display.mjs';
 import {notesColumnWidth} from './notes-column-width.mjs';
 import {courseProgress,localToday} from './course-progress.mjs';
 import {courseCardProgress} from './course-card-progress.mjs';
-import {isBreastDiagnosis,firstRadiationFraction,weeklyChemoDates,chemoEventsFor,chemoWarningsFor,bloodDateBeforeChemo} from './chemo-schedule.mjs';
+import {isBreastDiagnosis,firstRadiationFraction,weeklyChemoDates,chemoEventsFor,chemoWarningsFor} from './chemo-schedule.mjs';
 import {chemoAdministrationState,chemoAdministrationSummary} from './chemo-administration.mjs';
 import {COURSE_STATUSES,TREATMENT_TYPES,coursesFor,createPersonDraft,updatePersonDraft,setPersonArchivedDraft,createCourseDraft,updateCourseDraft,setCourseArchivedDraft,previewCourse,formatPhoneRU,phoneDigitsRU,ELN_VALUES} from './patient-model.mjs';
 import {setupEarlyDischargeUI} from './patient-early-ui.mjs?v=2';
@@ -251,34 +251,35 @@ function chemoCourseMarkup(state,course){
  const summary=chemoAdministrationSummary(state,course.id,localToday());
  const extra=(state.events||[]).filter(e=>e.patientId===course.id&&e.type==='chemo'&&e.source==='hlt'&&e.autoMakeup).sort((a,b)=>a.chemoIndex-b.chemoIndex);
  const slots=dates.map((date,i)=>({date,i})).concat(extra.map(e=>({date:e.date,i:e.chemoIndex})));
- const list=slots.map(({date:baseDate,i})=>{
+ // The timeline uses the existing infusion events and their actual plan dates.
+ // A checkmark counts an elapsed date; it does not assert clinical delivery.
+ const list=slots.map(({date:baseDate,i},index)=>{
    const infusion=(state.events||[]).find(e=>e.patientId===course.id&&e.type==='chemo'&&e.source==='hlt'&&e.chemoIndex===i);
    const date=infusion?.date||baseDate;
-   const linked=(state.events||[]).find(e=>e.patientId===course.id&&e.type==='lab'&&e.source==='hlt'&&e.chemoIndex===i);
-   const labDate=linked?.date||bloodDateBeforeChemo(date,state);
-   const event=(state.events||[]).find(e=>e.patientId===course.id&&e.type==='lab'&&e.date===labDate&&e.status!=='cancelled');
-   const label=event?.status==='issued'?'направление выдано':event?.status==='todo'?'нужно оформить': 'не назначено';
-   const holidayInfo=infusion?.nominalDate&&infusion.nominalDate!==date?
-    ' · по 7-дневной схеме '+datestr(infusion.nominalDate)+' (перенос на рабочий день)':'';
-   const status=(infusion?.autoMakeup?' · дополнительное':'')+(infusion?.status==='cancelled'?' · отменено':infusion?.originalDate&&infusion.originalDate!==date?' · перенесено с '+datestr(infusion.originalDate):'')+holidayInfo;
    const outcome=chemoAdministrationState(infusion,localToday());
-   const deliveryLabel={
-    confirmed:'Учтена выполненной (ранняя ручная отметка)',
-    assumed:'Учтена выполненной по прошедшей дате',
-    'not-given':'ХТ не проводилась',
-    cancelled:'Запланированное введение отменено',
-    planned:'Ожидается по плану'
-   }[outcome]||'Статус требует проверки';
-   return '<div class="hlt-plan-item"><b>Кровь '+datestr(labDate)+' → ХТ '+(i+1)+' · '+datestr(date)+esc(status)+'</b><span>Направление: '+esc(label)+'</span><span class="hlt-administration-status'+(outcome==='not-given'||outcome==='cancelled'?' hlt-admin-missed':'')+'">'+esc(deliveryLabel)+'</span></div>';
+   const counted=outcome==='confirmed'||outcome==='assumed';
+   const moved=Boolean(infusion?.originalDate&&infusion.originalDate!==date||infusion?.nominalDate&&infusion.nominalDate!==date);
+   const label={confirmed:'Учтено: есть ручная отметка',assumed:'Учтена выполненной по прошедшей дате','not-given':'ХТ не проводилась',cancelled:'Введение отменено',planned:'По плану',untracked:'Запись требует проверки'}[outcome]||'Статус требует проверки';
+   const note=(infusion?.autoMakeup?'Дополнительное · ':'')+(moved?'Перенесено · ':'')+label;
+   const full='ХТ №'+(i+1)+' · '+datestr(date)+' · '+note;
+   const glyph=counted?'<path class="chemo-tick" d="m6 12 4 4 8-8" pathLength="1"/>':
+    outcome==='cancelled'||outcome==='not-given'?'<path d="m8 8 8 8m0-8-8 8"/>':
+    outcome==='untracked'?'<path d="M12 6v6m0 5h.01"/>':
+    '<circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/>';
+   const shortDate=date?date.slice(8,10)+'.'+date.slice(5,7):'—';
+   const flag=outcome==='cancelled'?'Отмена':outcome==='not-given'?'Пропуск':outcome==='untracked'?'Проверить':moved?'Перенос':infusion?.autoMakeup?'Доп.':'';
+   return '<li class="chemo-timeline-node is-'+outcome+(counted?' is-counted':'')+(moved?' is-moved':'')+'" style="--step:'+Math.min(index,8)+'" title="'+esc(full)+'" aria-label="'+esc(full)+'">'+
+    '<span class="chemo-timeline-index">№'+(i+1)+'</span>'+
+    '<span class="chemo-timeline-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+glyph+'</svg></span>'+
+    '<time class="chemo-timeline-date" datetime="'+esc(date||'')+'">'+esc(shortDate)+'</time>'+
+    (flag?'<span class="chemo-timeline-flag">'+esc(flag)+'</span>':'')+'</li>';
  }).join('');
- return '<div class="hlt-plan course-chemo-plan"><h4>Даты проведения ХТ</h4>'+
-   '<p class="hlt-administration-summary">Учтено выполненных: '+summary.completed+
-   '; не проводилось: '+summary.notGiven+'; отменено по плану: '+summary.cancelled+
-   '. Прошедшая дата учитывается автоматически, но не подтверждает клинический факт проведения.</p>'+
+ return '<div class="course-chemo-plan chemo-timeline-plan">'+
+   '<div class="chemo-timeline-connector" aria-hidden="true"></div>'+
+   '<div class="chemo-timeline-scroll"><ol class="chemo-timeline" aria-label="Даты введений ХТ">'+list+'</ol></div>'+
    (summary.completed+summary.upcoming<summary.total?'<p class="hlt-alert">Не хватает введений до заданного количества: '+(summary.total-summary.completed-summary.upcoming)+'. Проверь доступные даты до окончания ЛТ.</p>':'')+
    (summary.completed+summary.upcoming>summary.total?'<p class="hlt-alert">Количество введений превышает заданное. Проверь план.</p>':'')+
    (['active','planned'].includes(course.status)&&extra.some(e=>e.status==='planned'&&e.administrationOutcome!=='not-given'&&e.date>=localToday()&&e.date>(courseProgress(state,course,localToday()).finalDate||''))?'<p class="hlt-alert">Дополнительное введение выходит за границы ЛТ. Проверь план и выданные направления.</p>':'')+
-   '<div class="hlt-plan-grid">'+list+'</div>'+ 
    (chemoWarningsFor(state,course).length?'<div class="hlt-alert">'+chemoWarningsFor(state,course).map(w=>'<p>'+esc(w)+'</p>').join('')+'</div>':'')+'</div>';
 }
 
