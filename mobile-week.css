@@ -1027,3 +1027,13 @@
   border-color:var(--mobile-border)
  }
 }
+
+/* Match the desktop calendar: unresolved ELN is neutral, explicit no has no badge. */
+.mobile-summary-eln.eln-unknown,
+.mobile-patient-expansion .mobile-patient-details .mobile-eln.eln-unknown{
+ background:var(--mobile-surface-2);color:var(--mobile-muted);border-color:var(--mobile-border)
+}
+html[data-theme="dark"] .mobile-summary-eln.eln-unknown,
+html[data-theme="dark"] .mobile-patient-expansion .mobile-patient-details .mobile-eln.eln-unknown{
+ background:var(--mobile-surface-2);color:var(--mobile-muted);border-color:var(--mobile-border)
+}

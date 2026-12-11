@@ -15,7 +15,7 @@ import {labButtonIntent,issueButtonIntent,skipButtonIntent,calendarActionIcon} f
 import {scrollCalendarToWeek,calendarWindowDates,enableCalendarHorizontalWheel} from './calendar-viewport.mjs?v=8';
 import {calendarContact} from './calendar-contact.mjs';
 import {setupCalendarInlineNotes} from './calendar-note-inline.mjs?v=3';
-import {calendarElnIndicator} from './calendar-eln-indicator.mjs?v=2';
+import {calendarElnIndicator} from './calendar-eln-indicator.mjs?v=3';
 import {calendarPatientNameParts} from './calendar-patient-name.mjs?v=2';
 import {notesColumnWidth} from './notes-column-width.mjs';
 import {initialPhoneExpanded,savePhoneExpanded,calendarPhoneHandsetIcon} from './calendar-phone-prefs.mjs?v=2';
@@ -39,7 +39,7 @@ import {setupDischargeTextReportUI} from './discharge-text-ui.mjs?v=8';
 import {setupThemeUI} from './theme-ui.mjs';
 import {setupGlassUI,isGlassSuccessNotice} from './glass-ui.mjs?v=4';
 import {setupSidebarGlass} from './sidebar-glass.mjs?v=1';
-import {createMobileWeekUI} from './mobile-week-ui.mjs?v=16';
+import {createMobileWeekUI} from './mobile-week-ui.mjs?v=17';
 import {setupMachineFilterGlass} from './calendar-machine-filter-glass.mjs?v=3';
 
 setupThemeUI();
