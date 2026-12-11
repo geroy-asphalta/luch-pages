@@ -547,8 +547,8 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
     '<div class="patient-header-actions"><button type="submit" class="primary">Сохранить</button>'+
     '<button type="button" id="patient-edit-cancel">Отмена</button></div></div>'+
     '<div class="patient-info patient-info-editing">'+
-    '<label>ЭЛН<select name="eln" class="eln-select '+elnClass(eln)+'">'+opts([['','Не выбрано'],['Да','Да'],['Нет','Нет']],eln)+'</select></label>'+
     '<label>Телефон<input name="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="+7 (999) 123-45-67" value="'+esc(formatPhoneRU(p.phone||''))+'" maxlength="18"></label>'+
+    '<label>ЭЛН<select name="eln" class="eln-select '+elnClass(eln)+'">'+opts([['','Не выбрано'],['Да','Да'],['Нет','Нет']],eln)+'</select></label>'+
     '<label class="full">Примечание<textarea name="notes" maxlength="500" rows="2">'+esc(p.notes||'')+'</textarea></label>'+
     '</div></form>';
  }
