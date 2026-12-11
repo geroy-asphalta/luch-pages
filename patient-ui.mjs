@@ -186,53 +186,46 @@ function wireChemo(form,course,getState){
  count.addEventListener('input',()=>{countAutomaticallySet=Boolean(count.value)});
  return {update};
 }
-// Keep the previous visible percentages when the patient card is redrawn.
-// This animates actual changes without inventing or modifying treatment data.
-function previousCourseBarWidths(root){
+// Read-only ring geometry: reuse the existing administrative counts, not a new
+// treatment or delivery calculation. Keep previous offsets for smooth updates.
+function previousCourseRingOffsets(root){
  const previous=new Map();
  root.querySelectorAll?.('.course-progress-bars[data-course-id]').forEach(group=>{
-  previous.set(group.dataset.courseId,[...group.querySelectorAll('.course-progress-track')]
-   .map(track=>[...track.children].map(segment=>segment.style.width)));
+  previous.set(group.dataset.courseId,[...group.querySelectorAll('.course-progress-ring-fill')].map(ring=>ring.style.strokeDashoffset));
  });
  return previous;
 }
-function animateCourseBarUpdates(root,previous){
+function animateCourseRingUpdates(root,previous){
  if(!previous.size||typeof requestAnimationFrame!=='function'||
     (typeof window!=='undefined'&&window.matchMedia?.('(prefers-reduced-motion: reduce)').matches))return;
  const updates=[];
  root.querySelectorAll('.course-progress-bars[data-course-id]').forEach(group=>{
-  const oldTracks=previous.get(group.dataset.courseId);
-  if(!oldTracks)return;
-  [...group.querySelectorAll('.course-progress-track')].forEach((track,index)=>{
-   const old=oldTracks[index];
-   if(!old)return;
-   [...track.children].forEach((segment,i)=>{
-    if(old[i]===undefined||old[i]===segment.style.width)return;
-    const target=segment.style.width;
-    segment.style.width=old[i];
-    updates.push({segment,target});
-   });
+  const offsets=previous.get(group.dataset.courseId);
+  if(!offsets)return;
+  [...group.querySelectorAll('.course-progress-ring-fill')].forEach((ring,index)=>{
+   const target=ring.style.strokeDashoffset,old=offsets[index];
+   if(old===undefined||old===target)return;
+   ring.style.strokeDashoffset=old;updates.push({ring,target});
   });
  });
  if(!updates.length)return;
- // Commit the start values, then let CSS transition to the updated numbers.
  void root.offsetWidth;
- requestAnimationFrame(()=>{
-  for(const {segment,target} of updates)if(segment.isConnected)segment.style.width=target;
- });
+ requestAnimationFrame(()=>{for(const {ring,target} of updates)if(ring.isConnected)ring.style.strokeDashoffset=target;});
 }
-// Both progress bars show one administrative count, with exceptions handled manually.
 function courseProgressRow(label,metric,{chemo=false}={}){
  const value=metric.counted;
- const caption='Прошедшие даты учтены автоматически; пропуски исключаются вручную';
- const percent=n=>Number(n).toFixed(2)+'%';
- const bars='<span class="course-progress-inferred" style="width:'+percent(metric.confirmedPercent+metric.inferredPercent)+'"></span>';
- return '<div class="course-progress-item">'+
-   '<div class="course-progress-label"><span>'+esc(label)+'</span><strong>'+value+' / '+metric.total+'</strong></div>'+
-   '<div class="course-progress-track" role="progressbar" aria-label="'+esc(label+' (учёт по календарю)')+
-   '" aria-valuemin="0" aria-valuemax="'+metric.total+'" aria-valuenow="'+value+'">'+
-   bars+'</div>'+
-   '<div class="course-progress-caption">'+esc(caption)+'</div></div>';
+ const percent=Math.max(0,Math.min(100,metric.confirmedPercent+metric.inferredPercent));
+ return '<div class="course-progress-item'+(chemo?' course-progress-chemo':'')+'">'+
+   '<div class="course-progress-ring" role="progressbar" aria-label="'+esc(label+' (учёт по календарю)')+
+   '" aria-valuemin="0" aria-valuemax="'+Math.max(1,metric.total)+'" aria-valuenow="'+value+'" aria-valuetext="'+value+' из '+metric.total+'">'+
+   '<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle class="course-progress-ring-base" cx="60" cy="60" r="51"/>'+
+   '<circle class="course-progress-ring-fill" cx="60" cy="60" r="51" pathLength="100" stroke-dasharray="100 100" style="stroke-dashoffset:'+ (100-percent).toFixed(2)+'"'+(percent===0?' visibility="hidden"':'')+'/></svg>'+
+   '<strong class="course-progress-ring-number">'+value+' <small>/ '+metric.total+'</small></strong></div>'+
+   '<div class="course-progress-label">'+esc(label)+'</div></div>';
+}
+const cardPencil='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 5 4 4M4 20l5-1 11-11a2.8 2.8 0 0 0-4-4L5 15z"/></svg>';
+function cardOverflow(label,actions){
+ return '<details class="patient-card-overflow"><summary aria-label="'+esc(label)+'" title="'+esc(label)+'"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary><div class="patient-card-overflow-menu">'+actions+'</div></details>';
 }
 function courseProgressMarkup(state,course){
  const metrics=courseCardProgress(state,course,localToday());
@@ -248,7 +241,7 @@ function courseProgressMarkup(state,course){
  return '<div class="course-progress-bars" data-course-id="'+esc(course.id)+'" aria-label="Прогресс лечения">'+
    courseProgressRow('Сеансы ЛТ',metrics.lt)+
    (metrics.chemo?courseProgressRow('Капельницы ХТ',metrics.chemo,{chemo:true}):'')+
-   info+'</div>';
+   '<div class="course-progress-caption">Прошедшие даты учтены автоматически; пропуски исключаются вручную</div>'+info+'</div>';
 }
 function chemoCourseMarkup(state,course){
  if(course.treatmentType!=='ХЛТ')return '';
@@ -499,16 +492,19 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
    if(personEditing&&el('patient-detail').querySelector?.('#patient-person-form'))return;
    const patientOverview=
     '<div class="patient-header"><div><h3>'+esc(p.name)+'</h3><p>'+esc(p.id)+' '+(p.archived?'· В архиве':'· Карточка активна')+'</p></div><div class="patient-header-actions">'+
-    '<button type="button" data-p-action="edit">Изменить данные</button>'+
-    '<button type="button" data-p-action="archive">'+(p.archived?'Восстановить':'В архив')+'</button></div></div>'+
+    '<button type="button" class="patient-card-edit-icon" data-p-action="edit" aria-label="Редактировать данные пациента" title="Редактировать данные пациента">'+cardPencil+'</button>'+
+    cardOverflow('Другие действия с пациентом',
+      (!p.archived?'<button type="button" data-p-action="add-course">Новый курс</button>':'')+
+      '<button type="button" data-p-action="archive">'+(p.archived?'Восстановить':'В архив')+'</button>')+'</div></div>'+
     '<div class="patient-info patient-bento-info"><span class="patient-bento-phone"><b>Телефон</b><span>'+esc(p.phone||'—')+'</span></span><span class="patient-bento-eln"><b>ЭЛН</b><span>'+elnBadge(p.eln)+'</span></span><span class="full"><b>Примечание</b><span>'+esc(p.notes||'—')+'</span></span></div>';
    const detailRoot=el('patient-detail');
-   const previousWidths=previousCourseBarWidths(detailRoot);
+   const previousWidths=previousCourseRingOffsets(detailRoot);
    detailRoot.innerHTML=(personEditing?personInlineForm(p):patientOverview)+
-    '<div class="patient-courses-title"><h3>Схема лечения</h3><button type="button" data-p-action="add-course" '+(p.archived?'disabled':'')+'>+ Новый курс</button></div>'+
+    '<div class="patient-courses-title"><h3>Схема лечения</h3></div>'+
     (cs.length?cs.map(c=>
-       '<div class="course-card"><div class="course-heading"><div><b>'+esc(c.courseName)+'</b></div><span class="course-type">'+esc(c.treatmentType||'ЛТ')+'</span><span class="course-status">'+esc(stat(c))+'</span></div>'+
-       courseProgressMarkup(getState(),c)+
+       '<div class="course-card"><div class="course-heading"><div><b>'+esc(c.courseName)+'</b></div><span class="course-type">'+esc(c.treatmentType||'ЛТ')+'</span><span class="course-status">'+esc(stat(c))+'</span>'+
+       ((c.status==='early_completed'||c.status==='archived'&&c.previousStatus==='early_completed')?'':'<button type="button" class="patient-card-edit-icon" data-c-action="edit" data-course-id="'+esc(c.id)+'" aria-label="Редактировать курс" title="Редактировать курс">'+cardPencil+'</button>')+
+       cardOverflow('Другие действия с курсом','<button type="button" data-c-action="archive" data-course-id="'+esc(c.id)+'">'+(c.status==='archived'?'Восстановить курс':'Архивировать курс')+'</button>')+'</div>'+
        '<div class="course-facts course-bento-facts">'+
        '<span class="course-fact-diagnosis"><b>Диагноз · МКБ-10</b><span>'+esc(c.diagnosis||'—')+'</span></span>'+
        '<span class="course-fact-ctv"><b>Схема лечения · CTV</b><span>'+esc(currentCtvName(getState(),c)||'—')+(c.boost?' · Буст':'')+'</span></span>'+
@@ -518,13 +514,12 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
        '<span class="course-dose-tile"><b>РОД, Гр</b><span>'+esc(fieldText(c,'rod')||'—')+'</span></span>'+
        '<span class="course-dose-tile"><b>СОД, Гр</b><span>'+esc(fieldText(c,'sod')||'—')+'</span></span></div>'+
        (zoneSummary(c).length?'<div class="course-zone-details">'+zoneSummary(c).map(z=>'<span>'+esc(z.label)+': '+(z.rod==null?'—':asDoseText(z.rod))+' / '+(z.sod==null?'—':asDoseText(z.sod))+' Гр (РОД / СОД)</span>').join('')+'</div>':'')+
+       courseProgressMarkup(getState(),c)+
        chemoCourseMarkup(getState(),c)+
-       '<div class="course-actions">'+((c.status==='early_completed'||c.status==='archived'&&c.previousStatus==='early_completed')?'':'<button type="button" data-c-action="edit" data-course-id="'+esc(c.id)+'">Редактировать</button>')+
        (['active','planned'].includes(c.status)&&courseProgress(getState(),c,localToday()).finalDate&&courseProgress(getState(),c,localToday()).finalDate<=localToday()?
-       '<button type="button" class="course-discharge" data-c-action="discharge" data-course-id="'+esc(c.id)+'">Решить вопрос о выписке</button>':'')+
-       '<button type="button" data-c-action="archive" data-course-id="'+esc(c.id)+'">'+(c.status==='archived'?'Восстановить курс':'Архивировать курс')+'</button></div></div>'
-      ).join(''):'<div class="patient-empty">У этого пациента пока нет курсов. Нажми «Новый курс», чтобы добавить первый.</div>');
-   animateCourseBarUpdates(detailRoot,previousWidths);
+       '<div class="course-actions"><button type="button" class="course-discharge" data-c-action="discharge" data-course-id="'+esc(c.id)+'">Решить вопрос о выписке</button></div>':'')+'</div>'
+      ).join(''):'<div class="patient-empty">У этого пациента пока нет курсов.'+(!p.archived?' Добавить первый можно через меню «···» рядом с ФИО.':'')+'</div>');
+   animateCourseRingUpdates(detailRoot,previousWidths);
  }
  function render(){
    el('patient-sort').value=getSort();
@@ -756,6 +751,8 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
    el('patient-detail').onclick=e=>{
      const btn=e.target.closest('[data-p-action],[data-c-action]');
      if(!btn)return;
+     const overflow=btn.closest?.('.patient-card-overflow');
+     if(overflow)overflow.open=false;
      if(btn.dataset.pAction==='edit')edit('person-edit');
      if(btn.dataset.pAction==='archive')archivePerson();
      if(btn.dataset.pAction==='add-course')edit('course-create');

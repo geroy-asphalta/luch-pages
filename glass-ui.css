@@ -2410,3 +2410,68 @@ html[data-theme="dark"] .workspace[data-panel="calendar"] .calendar tbody td.nam
  #patient-card-dialog .course-card .course-progress-label strong{font-size:23px}
  #patient-card-dialog .course-bento-facts .course-dose-tile>span{font-size:20px}
 }
+
+/* Clean patient dashboard: centered facts and compact, read-only progress rings. */
+#patient-card-dialog .patient-header-actions{align-items:center;gap:5px;flex-wrap:nowrap}
+#patient-card-dialog :is(.patient-card-edit-icon,.patient-card-overflow>summary){
+ display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;
+ border:1px solid var(--glass-stroke);border-radius:11px;background:var(--glass-control);
+ color:var(--clinical-ink);cursor:pointer;list-style:none
+}
+#patient-card-dialog .patient-card-edit-icon{color:#347c99;order:2}
+html[data-theme="dark"] #patient-card-dialog .patient-card-edit-icon{color:#9ed7ea}
+#patient-card-dialog :is(.patient-card-edit-icon,.patient-card-overflow>summary) svg{width:19px;height:19px;display:block}
+#patient-card-dialog .patient-card-overflow{position:relative;flex:none}
+#patient-card-dialog .patient-card-overflow>summary::-webkit-details-marker{display:none}
+#patient-card-dialog .patient-card-overflow>summary{border-color:transparent;background:transparent}
+#patient-card-dialog :is(.patient-card-edit-icon,.patient-card-overflow>summary):is(:hover,:focus-visible){background:var(--glass-control-hover)}
+#patient-card-dialog .patient-card-overflow-menu{
+ position:absolute;z-index:5;right:0;top:calc(100% + 5px);min-width:170px;
+ padding:5px;border:1px solid var(--glass-stroke);border-radius:12px;
+ background:var(--glass-floating);box-shadow:0 6px 22px #172b3826
+}
+#patient-card-dialog .patient-card-overflow-menu button{
+ display:block;width:100%;text-align:left;padding:9px 10px;white-space:nowrap;
+ border:0;border-radius:8px;background:transparent;color:var(--clinical-ink);font:inherit;font-size:12px;cursor:pointer
+}
+#patient-card-dialog .patient-card-overflow-menu button:hover{background:var(--glass-control-hover)}
+#patient-card-dialog .course-card{grid-template-columns:minmax(0,1fr)}
+#patient-card-dialog .course-card .course-heading{gap:7px}
+#patient-card-dialog .course-card .course-heading>div{min-width:0}
+#patient-card-dialog .course-card .course-bento-facts{
+ grid-column:1;grid-row:auto;grid-template-columns:repeat(6,minmax(0,1fr))
+}
+#patient-card-dialog .course-bento-facts :is(.course-fact-diagnosis,.course-fact-ctv,.course-fact-machine,.course-fact-period){grid-column:span 3}
+#patient-card-dialog .course-bento-facts>span{align-items:center;text-align:center;justify-content:center}
+#patient-card-dialog .course-card .course-progress-bars{
+ grid-column:1;grid-row:auto;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;
+ gap:12px 24px;margin:2px 0 4px
+}
+#patient-card-dialog .course-card .course-progress-item{
+ flex:0 1 176px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px;
+ background:transparent;border:0;text-align:center;min-width:0
+}
+#patient-card-dialog .course-progress-ring{
+ position:relative;width:min(144px,100%);aspect-ratio:1;display:grid;place-items:center;
+ color:#429c85
+}
+#patient-card-dialog .course-progress-chemo .course-progress-ring{color:#659ac8}
+#patient-card-dialog .course-progress-ring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#patient-card-dialog .course-progress-ring circle{fill:none;stroke-width:9;stroke:currentColor}
+#patient-card-dialog .course-progress-ring-base{opacity:.17}
+#patient-card-dialog .course-progress-ring-fill{transform:rotate(-90deg);transform-origin:60px 60px;stroke-linecap:round;transition:stroke-dashoffset 260ms ease}
+#patient-card-dialog .course-progress-ring-number{font-size:clamp(20px,3vw,26px);font-weight:680;line-height:1;color:var(--clinical-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+#patient-card-dialog .course-progress-ring-number small{font-size:.64em;font-weight:550;color:var(--clinical-subtle)}
+#patient-card-dialog .course-card .course-progress-label{display:block;color:var(--clinical-ink);font-weight:650;font-size:13px}
+#patient-card-dialog .course-card .course-progress-caption{font-size:10px;line-height:1.35;flex-basis:100%;text-align:center}
+#patient-card-dialog .course-card .course-progress-closure{flex-basis:100%;text-align:center}
+@media(max-width:700px){
+ #patient-card-dialog .course-card .course-progress-bars{gap:8px}
+ #patient-card-dialog .course-card .course-progress-item{flex:0 1 min(46%,160px)}
+ #patient-card-dialog .course-card .course-progress-ring{width:min(126px,100%)}
+ #patient-card-dialog .course-card .course-heading>div{flex:1 1 80px}
+ #patient-card-dialog :is(.patient-card-edit-icon,.patient-card-overflow>summary){width:34px;height:34px}
+}
+@media(prefers-reduced-motion:reduce){
+ #patient-card-dialog .course-progress-ring-fill{transition:none}
+}
