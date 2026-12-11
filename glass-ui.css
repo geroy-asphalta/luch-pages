@@ -2109,7 +2109,7 @@ html[data-theme="dark"] .course-compact-source.has-caution>.course-compact-summa
 
 /* Lightweight stage 2 typography and independent ICD modal (top layer). */
 @media(min-width:701px){
- dialog.patient-create-island.is-course{width:min(740px,calc(100vw - 32px))}
+ dialog.patient-create-island.is-course{width:min(580px,calc(100vw - 32px))}
  .patient-create-island.is-course .patient-create-island-heading h2{font-size:21px;font-weight:650}
  .patient-create-island.is-course .patient-create-island-heading p{font-size:14px}
  .patient-create-island .compact-course-form label,.course-compact-label{font-size:12px;font-weight:500}
@@ -2166,16 +2166,16 @@ dialog.course-icd-popup::backdrop{background:rgba(16,35,48,.13)}
 .patient-create-island .compact-course-form .course-compact-treatment{justify-self:start;width:min(154px,100%)}
 .patient-create-island .compact-course-form .course-compact-segments{width:100%;padding:3px;box-sizing:border-box}
 .patient-create-island .compact-course-form .course-compact-doses{
- grid-template-columns:minmax(0,92px) repeat(2,minmax(0,158px));
- gap:8px;justify-content:start
+ grid-template-columns:repeat(3,minmax(0,140px));
+ gap:8px;justify-content:center
 }
 .patient-create-island .compact-course-form .course-compact-doses label{
- background:none;border:0;border-radius:0;padding:0;text-align:left;gap:4px
+ background:none;border:0;border-radius:0;padding:0;text-align:center;gap:4px
 }
 .patient-create-island .compact-course-form .course-compact-doses input{
  background:var(--glass-floating);border:1px solid var(--glass-stroke);
  border-radius:9px;font-size:15px;font-weight:500;min-height:34px;
- padding:6px 8px;text-align:left;box-sizing:border-box
+ padding:6px 8px;text-align:center;box-sizing:border-box
 }
 .patient-create-island .compact-course-form .course-compact-warning:not(.hidden){
  background:transparent;border:0;border-left:2px solid #ad8754;
@@ -2194,7 +2194,7 @@ dialog.course-icd-popup::backdrop{background:rgba(16,35,48,.13)}
 }
 @media(max-width:700px){
  .patient-create-island .compact-course-form .course-compact-doses{
-  grid-template-columns:minmax(0,.75fr) repeat(2,minmax(0,1fr));gap:5px
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:5px
  }
  .patient-create-island .compact-course-form .course-compact-doses input{font-size:16px;min-height:40px;padding:5px 6px}
 }
