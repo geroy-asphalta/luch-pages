@@ -2326,7 +2326,8 @@ html[data-theme="dark"] .workspace[data-panel="calendar"] .calendar tbody td.nam
 }
 .workspace[data-panel="calendar"] .calendar td.day.session.has-treatment-event .calendar-event-icon{width:20px;height:30px}
 .workspace[data-panel="calendar"] .calendar td.day.session.has-treatment-event .calendar-fraction-small{
- left:21px;right:1px;font-size:12px;line-height:1.05;
+ /* Equal vertical insets align the fraction with ordinary session cells. */
+ top:0;bottom:0;left:21px;right:1px;font-size:12px;line-height:1.05;
 }
 .workspace[data-panel="calendar"] .calendar td.day.session.has-treatment-event .calendar-fraction-small.is-long{font-size:9px;overflow-wrap:anywhere}
 .workspace[data-panel="calendar"] .calendar td.day.session.has-treatment-event .calendar-treatment-events--both{top:5px;height:34px}
