@@ -44,7 +44,7 @@ export function calendarTreatmentCellContent({label='',isSession=false,isSkip=fa
  if(!labStatus&&!chemoPlanned)return isSkip?skippedFractionIcon:escapeHtml(label);
  const icons=(labStatus?bloodTubeIcon:'')+(chemoPlanned?(chemoNotGiven?chemoInfusionMissedIcon:chemoInfusionIcon):'');
  const both=labStatus&&chemoPlanned?' calendar-treatment-events--both':'';
- const fraction=isSession&&label!==''?'<span class="calendar-fraction-small">'+escapeHtml(label)+'</span>':'';
+ const fraction=isSession&&label!==''?'<span class="calendar-fraction-small'+(String(label).length>3?' is-long':'')+'">'+escapeHtml(label)+'</span>':'';
  const statusLabel=!isSession&&(label!==''||isSkip)?'<span class="calendar-event-status-label'+(isSkip?' calendar-event-status-skip':'')+'">'+(isSkip?skippedFractionIcon:escapeHtml(label))+'</span>':'';
  return '<span class="calendar-treatment-events'+both+'" aria-hidden="true">'+icons+'</span>'+fraction+statusLabel;
 }

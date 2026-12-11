@@ -19,7 +19,7 @@ import {calendarElnIndicator} from './calendar-eln-indicator.mjs?v=3';
 import {calendarPatientNameParts} from './calendar-patient-name.mjs?v=2';
 import {notesColumnWidth} from './notes-column-width.mjs';
 import {initialPhoneExpanded,savePhoneExpanded,calendarPhoneHandsetIcon} from './calendar-phone-prefs.mjs?v=2';
-import {calendarTreatmentCellContent} from './calendar-event-icons.mjs?v=4';
+import {calendarTreatmentCellContent} from './calendar-event-icons.mjs?v=5';
 import {chemoAdministrationState,chemoAdministrationDraft} from './chemo-administration.mjs?v=2';
 import {reconcileChemoMakeupDraft} from './chemo-makeup.mjs?v=1';
 import {calendarMaintenanceCellContent} from './calendar-maintenance-icon.mjs';

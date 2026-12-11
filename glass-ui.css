@@ -2318,3 +2318,20 @@ html[data-theme="dark"] .workspace[data-panel="calendar"] .calendar tbody td.nam
  .workspace[data-panel="calendar"] .calendar tbody td.name.sticky:has(.calendar-patient-primary > .type-tag)::after{border-color:Highlight}
  .workspace[data-panel="calendar"] .calendar tbody td.name.sticky .calendar-patient-primary > .type-tag{outline:1px solid currentColor;outline-offset:-1px}
 }
+
+/* More readable fractions beside blood tests, without changing the table grid.
+   Reserve the original top-right completion corner and keep the two lanes separate. */
+.workspace[data-panel="calendar"] .calendar td.day.session.has-treatment-event .calendar-treatment-events{
+ left:0;top:8px;width:20px;height:30px;
+}
+.workspace[data-panel="calendar"] .calendar td.day.session.has-treatment-event .calendar-event-icon{width:20px;height:30px}
+.workspace[data-panel="calendar"] .calendar td.day.session.has-treatment-event .calendar-fraction-small{
+ left:21px;right:1px;font-size:12px;line-height:1.05;
+}
+.workspace[data-panel="calendar"] .calendar td.day.session.has-treatment-event .calendar-fraction-small.is-long{font-size:9px;overflow-wrap:anywhere}
+.workspace[data-panel="calendar"] .calendar td.day.session.has-treatment-event .calendar-treatment-events--both{top:5px;height:34px}
+.workspace[data-panel="calendar"] .calendar td.day.session.has-treatment-event .calendar-treatment-events--both .calendar-event-icon{width:15px;height:17px}
+.workspace[data-panel="calendar"] .calendar td.day.session.has-treatment-event.maintenance-final .calendar-treatment-events{top:14px;height:25px}
+.workspace[data-panel="calendar"] .calendar td.day.session.has-treatment-event.maintenance-final .calendar-event-icon{height:25px}
+.workspace[data-panel="calendar"] .calendar td.day.session.has-treatment-event.maintenance-final .calendar-treatment-events--both{top:13px;height:28px}
+.workspace[data-panel="calendar"] .calendar td.day.session.has-treatment-event.maintenance-final .calendar-treatment-events--both .calendar-event-icon{height:13px}
