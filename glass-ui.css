@@ -2280,3 +2280,33 @@ button:is(.patient-create-close,.issue-close,.patient-card-close,.course-icd-clo
 @media(max-width:700px){
  .patient-create-island .compact-course-form .course-compact-identity :is(input:not([type="checkbox"]),.course-compact-segments){height:42px;min-height:42px}
 }
+
+
+/* HLT identity: medium amethyst accent, confined to the frozen name cell.
+   No new nodes, cell dimensions, stacking layers or date-cell paint changes.
+   Keep the existing selected-row fill, even for an HLT course. */
+.workspace[data-panel="calendar"] .calendar tbody td.name.sticky:has(.calendar-patient-primary > .type-tag){
+ box-shadow:inset 0 0 0 1px #a88bcd;
+ border-radius:7px;
+}
+.workspace[data-panel="calendar"] .calendar tbody tr:not(.patient-row-active) > td.name.sticky:has(.calendar-patient-primary > .type-tag){
+ background-color:#f3edf9;
+}
+.workspace[data-panel="calendar"] .calendar tbody td.name.sticky .calendar-patient-primary > .type-tag{
+ margin-left:auto;flex:none;box-sizing:border-box;font-size:10px;font-weight:750;
+ line-height:1.15;padding:2px 6px;border-radius:6px;
+ color:#70459e;background:#dfcef3;
+}
+html[data-theme="dark"] .workspace[data-panel="calendar"] .calendar tbody td.name.sticky:has(.calendar-patient-primary > .type-tag){
+ box-shadow:inset 0 0 0 1px #aa8acb;
+}
+html[data-theme="dark"] .workspace[data-panel="calendar"] .calendar tbody tr:not(.patient-row-active) > td.name.sticky:has(.calendar-patient-primary > .type-tag){
+ background-color:#393047;
+}
+html[data-theme="dark"] .workspace[data-panel="calendar"] .calendar tbody td.name.sticky .calendar-patient-primary > .type-tag{
+ color:#eadbff;background:#62477e;
+}
+@media(forced-colors:active){
+ .workspace[data-panel="calendar"] .calendar tbody td.name.sticky:has(.calendar-patient-primary > .type-tag){outline:1px solid Highlight;outline-offset:-1px}
+ .workspace[data-panel="calendar"] .calendar tbody td.name.sticky .calendar-patient-primary > .type-tag{outline:1px solid currentColor;outline-offset:-1px}
+}
