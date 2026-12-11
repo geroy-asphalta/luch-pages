@@ -8,12 +8,12 @@ import {registerRows,registerStats} from './patient-register.mjs?v=3';
 import {currentCtvName} from './ctv-display.mjs';
 import {notesColumnWidth} from './notes-column-width.mjs';
 import {courseProgress,localToday} from './course-progress.mjs';
-import {courseCardProgress} from './course-card-progress.mjs';
+import {courseCardProgress} from './course-card-progress.mjs?v=2';
 import {isBreastDiagnosis,firstRadiationFraction,weeklyChemoDates,chemoEventsFor,chemoWarningsFor} from './chemo-schedule.mjs';
 import {chemoAdministrationState,chemoAdministrationSummary} from './chemo-administration.mjs';
 import {COURSE_STATUSES,TREATMENT_TYPES,coursesFor,createPersonDraft,updatePersonDraft,setPersonArchivedDraft,createCourseDraft,updateCourseDraft,setCourseArchivedDraft,previewCourse,formatPhoneRU,phoneDigitsRU,ELN_VALUES} from './patient-model.mjs';
-import {setupEarlyDischargeUI} from './patient-early-ui.mjs?v=2';
-import {EARLY_DISCHARGE_REASONS} from './patient-early-discharge.mjs';
+import {setupEarlyDischargeUI} from './patient-early-ui.mjs?v=3';
+import {EARLY_DISCHARGE_REASONS} from './patient-early-discharge.mjs?v=2';
 
 const el=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -230,7 +230,7 @@ function courseProgressMarkup(state,course,expanded=false){
  const metrics=courseCardProgress(state,course,localToday());
  const early=course.earlyDischarge;
  const info=early?
-   '<div class="course-progress-closure">Досрочно завершён '+esc(datestr(early.date))+
+   '<div class="course-progress-closure">'+(early.beforeStart?'Выписан до начала лечения ':'Досрочно завершён ')+esc(datestr(early.date))+
    ' · '+esc(EARLY_DISCHARGE_REASONS[early.reason]||'Другая причина')+
    (early.comment?' · '+esc(early.comment):'')+'</div>':
    course.dischargeReview?.decision==='yes'?
@@ -248,7 +248,9 @@ function chemoCourseMarkup(state,course){
  if(!chemo?.count)return '<p class="course-hint">ХЛТ · расписание введений ещё не задано.</p>';
  if(!chemo.firstDate)return '<p class="course-hint">ХЛТ · '+chemo.count+' введений. Ожидается дата начала ЛТ для первого ХТ.</p>';
  const dates=weeklyChemoDates(chemo.firstDate,chemo.count);
- const summary=chemoAdministrationSummary(state,course.id,localToday());
+ const summary=course.earlyDischarge?.beforeStart
+  ?chemoAdministrationSummary(state,course.id,course.earlyDischarge.date)
+  :chemoAdministrationSummary(state,course.id,localToday());
  const extra=(state.events||[]).filter(e=>e.patientId===course.id&&e.type==='chemo'&&e.source==='hlt'&&e.autoMakeup).sort((a,b)=>a.chemoIndex-b.chemoIndex);
  const slots=dates.map((date,i)=>({date,i})).concat(extra.map(e=>({date:e.date,i:e.chemoIndex})));
  // The timeline uses the existing infusion events and their actual plan dates.
@@ -256,10 +258,12 @@ function chemoCourseMarkup(state,course){
  const list=slots.map(({date:baseDate,i},index)=>{
    const infusion=(state.events||[]).find(e=>e.patientId===course.id&&e.type==='chemo'&&e.source==='hlt'&&e.chemoIndex===i);
    const date=infusion?.date||baseDate;
-   const outcome=chemoAdministrationState(infusion,localToday());
+   const outcome=course.earlyDischarge?.beforeStart
+    ?chemoAdministrationState(infusion,course.earlyDischarge.date)
+    :chemoAdministrationState(infusion,localToday());
    const counted=outcome==='confirmed'||outcome==='assumed';
    const moved=Boolean(infusion?.originalDate&&infusion.originalDate!==date||infusion?.nominalDate&&infusion.nominalDate!==date);
-   const label={confirmed:'Учтено: есть ручная отметка',assumed:'Учтена выполненной по прошедшей дате','not-given':'ХТ не проводилась',cancelled:'Введение отменено',planned:'По плану',untracked:'Запись требует проверки'}[outcome]||'Статус требует проверки';
+   const label={confirmed:'Учтено: есть ручная отметка',assumed:'Учтена выполненной по прошедшей дате','not-given':'ХТ не проводилась',cancelled:'Введение отменено',planned:course.earlyDischarge?.beforeStart?'План сохранён для проверки':'По плану',untracked:'Запись требует проверки'}[outcome]||'Статус требует проверки';
    const note=(infusion?.autoMakeup?'Дополнительное · ':'')+(moved?'Перенесено · ':'')+label;
    const full='ХТ №'+(i+1)+' · '+datestr(date)+' · '+note;
    const glyph=counted?'<path class="chemo-tick" d="m6 12 4 4 8-8" pathLength="1"/>':
@@ -491,7 +495,7 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
  function detail(){
    const p=selected();
    const discharge=el('patient-card-discharge');
-   if(discharge)discharge.disabled=!dischargeCourses().length;
+   if(discharge)discharge.disabled=!dischargeCourses().length&&!canDischargeWithoutCourse();
    el('patient-detail').classList.toggle('hidden',!p);
    if(!p){el('patient-detail').innerHTML='';return;}
    const cs=coursesFor(getState(),p.id).slice().sort((a,b)=>a.start.localeCompare(b.start));
@@ -507,7 +511,7 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
    detailRoot.innerHTML=(personEditing?personInlineForm(p):patientOverview)+
     '<div class="patient-courses-title"><h3>Схема лечения</h3></div>'+
     (cs.length?cs.map(c=>
-       '<div class="course-card"><div class="course-heading"><div><b>'+esc(c.courseName)+'</b></div><span class="course-type">'+esc(c.treatmentType||'ЛТ')+'</span><span class="course-status">'+esc(stat(c))+'</span>'+
+       '<div class="course-card"><div class="course-heading"><div><b>'+esc(c.courseName)+'</b></div><span class="course-type'+(c.treatmentType==='ХЛТ'?' course-type-hlt':'')+'">'+esc(c.treatmentType||'ЛТ')+'</span><span class="course-status">'+esc(stat(c))+'</span>'+
        ((c.status==='early_completed'||c.status==='archived'&&c.previousStatus==='early_completed')?'':'<button type="button" class="patient-card-edit-icon" data-c-action="edit" data-course-id="'+esc(c.id)+'" aria-label="Редактировать курс" title="Редактировать курс">'+cardPencil+'</button>')+
        '</div>'+
        '<div class="course-facts course-bento-facts">'+
@@ -728,12 +732,16 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
  }
  let earlyUI=null;
  function dischargeCourses(){
-   const p=selected(),today=localToday();
-   return !p||p.archived?[]:coursesFor(getState(),p.id).filter(c=>['active','planned'].includes(c.status)&&c.start&&c.start<=today);
+   const p=selected();
+   return !p||p.archived?[]:coursesFor(getState(),p.id).filter(c=>['active','planned'].includes(c.status));
+ }
+ function canDischargeWithoutCourse(){
+   const p=selected();
+   return Boolean(p&&!p.archived&&!coursesFor(getState(),p.id).length);
  }
  function requestCardDischarge(courseId){
    const course=dischargeCourses().find(c=>c.id===courseId);
-   if(!course){notice('Нет начатого незавершённого курса для выписки.');return;}
+   if(!course){notice('Нет незавершённого курса для выписки.');return;}
    const today=localToday(),progress=courseProgress(getState(),course,today);
    if(progress.finalDate&&progress.finalDate<=today)onDischargeRequest(course.id);
    else earlyUI?.openDischarge(course.id);
@@ -741,7 +749,12 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
  function openCardDischarge(){
    if(editor||pending){notice('Сначала сохрани или отмени редактирование.');return;}
    const candidates=dischargeCourses();
-   if(!candidates.length){notice('Нет начатого незавершённого курса для выписки.');return;}
+   if(!candidates.length&&canDischargeWithoutCourse()){
+     const p=selected();
+     showPreview(setPersonArchivedDraft(getState(),p.id,true),'Выписать пациента без курса лечения? Карточка будет перемещена в архив. Лечение не будет отмечено проведённым.','',p.id);
+     return;
+   }
+   if(!candidates.length){notice('Нет незавершённого курса для выписки.');return;}
    if(candidates.length===1){requestCardDischarge(candidates[0].id);return;}
    const dialog=el('patient-discharge-course-dialog'),select=el('patient-discharge-course-select');
    if(!dialog?.showModal||!select)return;

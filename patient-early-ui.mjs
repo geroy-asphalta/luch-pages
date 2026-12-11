@@ -1,6 +1,6 @@
 // Context menu and one-step administrative early-discharge form.
 // Works alongside row dragging; no drop target or destructive delete action.
-import {earlyDischargeCourseDraft} from './patient-early-discharge.mjs';
+import {earlyDischargeCourseDraft} from './patient-early-discharge.mjs?v=2';
 import {localToday} from './course-progress.mjs';
 
 export function setupEarlyDischargeUI({
@@ -47,22 +47,18 @@ export function setupEarlyDischargeUI({
     if(!course||!['active','planned'].includes(course.status)){
       notice('Досрочная выписка доступна только для незавершённого курса.');return;
     }
-    if(!course.start){
-      notice('Сначала укажи дату начала курса.');return;
-    }
-    if(course.start>localToday()){
-      notice('Курс ещё не начался. Для отмены запланированного курса используй архивирование.');return;
-    }
     const person=s.people?.find(p=>p.id===course.personId);
     if(person?.archived){notice('Карточка пациента находится в архиве.');return;}
     courseId=targetId;
-    const today=localToday();
+    const today=localToday(),beforeStart=!course.start||course.start>today;
     form.reset();
-    form.elements.date.value=today<course.start?course.start:today;
-    form.elements.date.min=course.start;
+    form.elements.date.value=today;
+    form.elements.date.min=beforeStart?'':course.start;
+    const title=document.getElementById('patient-early-title');
+    if(title)title.textContent=beforeStart?'Выписка до начала лечения':'Досрочное завершение курса';
     form.elements.date.max=today;
     info.innerHTML='<p><b>'+escapeText(person?.name||course.name)+'</b> · '+escapeText(course.courseName||'Курс')+'</p>'+
-      '<p>Запланировано фракций: <b>'+Number(course.total||0)+'</b>. После выписки будущие сеансы этого курса будут скрыты.</p>'+
+      (beforeStart?'<p>Лечение ещё не начато. Курс будет закрыт с 0 учтённых фракций ЛТ. Будущий план ЛТ будет снят; история сохранится.</p>':'<p>Запланировано фракций: <b>'+Number(course.total||0)+'</b>. После выписки будущие сеансы этого курса будут скрыты.</p>')+
       (course.treatmentType==='ХЛТ'?'<p class="safety-note">У курса есть план ХТ/анализов. Связанные записи сохранятся для отдельной проверки.</p>':'');
     if(typeof dialog.showModal==='function')dialog.showModal();
     else dialog.setAttribute('open','');
@@ -112,7 +108,7 @@ export function setupEarlyDischargeUI({
     commitState(result.state);
     selectPerson(personId);
     renderApp();
-    notice('Курс досрочно завершён; предыдущие записи сохранены');
+    notice(result.entry.earlyDischarge.beforeStart?'Пациент выписан до начала лечения; записи сохранены':'Курс досрочно завершён; предыдущие записи сохранены');
   });
   dialog.querySelector('[data-early-cancel]').addEventListener('click',closeDialog);
   dialog.querySelector('[data-early-close]').addEventListener('click',closeDialog);

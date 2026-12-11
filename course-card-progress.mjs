@@ -24,7 +24,11 @@ export function courseCardProgress(state,course,today=localToday()){
  const lt=metric(radiation.total,radiation.completed,radiationConfirmed);
  if(course.treatmentType!=='ХЛТ')return {lt,chemo:null};
 
- const infusions=chemoAdministrationSummary(state,course.id,today);
+ // Do not turn retained future infusion plans into elapsed counts after
+ // a pre-start discharge. Explicitly recorded outcomes remain readable.
+ const infusions=early?.beforeStart
+  ?chemoAdministrationSummary(state,course.id,early.date)
+  :chemoAdministrationSummary(state,course.id,today);
  const chemo=metric(infusions.total,infusions.completed,infusions.confirmed);
  return {lt,chemo};
 }
