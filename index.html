@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="./style.css?v=1.63">
 <link rel="stylesheet" href="./catalog-ui.css?v=3">
 <link rel="stylesheet" href="./theme-dark.css?v=5">
-<link rel="stylesheet" href="./glass-ui.css?v=59">
+<link rel="stylesheet" href="./glass-ui.css?v=60">
 <link rel="stylesheet" href="./mobile-week.css?v=23">
 <link rel="modulepreload" href="./patient-create-island.mjs?v=10">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -55,6 +55,7 @@
  <div class="sidebar-heading">РАБОЧЕЕ ПРОСТРАНСТВО</div>
  <button class="nav active" data-view="calendar"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle" focusable="false"><circle cx="9.7" cy="5.6" r="4"/><path d="M6.7 10.8C4 11.6 2.5 13.7 2.5 16.6V20M12.7 10.8c2 .5 3.5 1.6 4.3 2.6M6.9 17V20"/><circle cx="17.3" cy="18" r="5.1"/><path d="M17.3 15.5v5M14.8 18h5"/></svg></span><b>Пациенты</b></button>
  
+ <button class="nav" id="patient-register-open" type="button"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 13h8M8 17h8"/></svg></span><b>Все пациенты / архив</b></button>
  <button class="nav" data-view="ctv-catalog"><span>☰</span><b>Справочник CTV</b></button>
  <button class="nav" data-view="workdays"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle" focusable="false"><rect x="2.5" y="4.5" width="19" height="17" rx="2"/><path d="M7.5 2.5v4M16.5 2.5v4M2.5 9h19"/><path d="m12 11 1.5 3 3.3.5-2.4 2.4.6 3.2-3-1.6-3 1.6.6-3.2-2.4-2.4 3.3-.5z"/></svg></span><b>Рабочие дни / праздники</b></button>
  <button class="nav" data-view="maintenance"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle" focusable="false"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></svg></span><b>ТО установок</b></button>
@@ -197,7 +198,8 @@
  <div class="patient-card-top">
   <div><span class="patient-card-kicker">КАРТОЧКА ПАЦИЕНТА</span><h2 id="patient-card-title">Данные и лечение</h2></div>
   <div class="patient-card-top-actions">
-   <button id="patient-card-register-toggle" type="button" aria-expanded="false" aria-controls="patient-card-register">Все пациенты / архив</button>
+   <button id="patient-card-register-toggle" type="button" hidden aria-expanded="false" aria-controls="patient-card-register">Все пациенты / архив</button>
+   <button id="patient-card-discharge" type="button" aria-haspopup="dialog" disabled>Выписать</button>
    <button id="patient-card-close" type="button" class="patient-card-close" aria-label="Закрыть карточку" title="Закрыть карточку">×</button>
   </div>
  </div>
@@ -240,6 +242,13 @@
  </div>
 </section>
  </div>
+</dialog>
+<dialog id="patient-discharge-course-dialog" class="discharge-dialog patient-early-dialog" aria-labelledby="patient-discharge-course-title">
+ <div class="issue-dialog-header"><h2 id="patient-discharge-course-title">Выбор курса для выписки</h2></div>
+ <form id="patient-discharge-course-form">
+  <label>Курс лечения<select id="patient-discharge-course-select" required></select></label>
+  <div class="discharge-actions"><button type="submit" class="primary">Продолжить</button><button type="button" id="patient-discharge-course-cancel">Отмена</button></div>
+ </form>
 </dialog>
 <div id="patient-context-menu" class="patient-context-menu hidden" role="menu" aria-label="Действия с пациентом и курсом"></div>
 <dialog id="patient-early-dialog" class="discharge-dialog patient-early-dialog" aria-labelledby="patient-early-title">
@@ -490,5 +499,5 @@
  <p class="mobile-actions-footnote">Изменения расписания не являются клиническим подтверждением проведения процедур.</p>
 </dialog>
 <div role="status" aria-live="polite" id="toast" class="toast"></div>
-<script type="module" src="./app.mjs?v=1.137"></script>
+<script type="module" src="./app.mjs?v=1.138"></script>
 </body></html>

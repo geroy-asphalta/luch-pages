@@ -11,7 +11,7 @@ export function setupEarlyDischargeUI({
   const dialog=document.getElementById('patient-early-dialog');
   // Old non-browser test doubles do not contain the newly added controls.
   if(!list?.addEventListener||!menu?.addEventListener||!dialog?.querySelector)
-    return {openMenu(){},close(){}};
+    return {openMenu(){},openDischarge(){},close(){}};
   const form=dialog.querySelector('form');
   const info=document.getElementById('patient-early-info');
   let menuTarget=null,courseId=null;
@@ -116,5 +116,5 @@ export function setupEarlyDischargeUI({
   });
   dialog.querySelector('[data-early-cancel]').addEventListener('click',closeDialog);
   dialog.querySelector('[data-early-close]').addEventListener('click',closeDialog);
-  return {openMenu,close(){closeMenu();closeDialog();}};
+  return {openMenu,openDischarge,close(){closeMenu();closeDialog();}};
 }

@@ -12,7 +12,7 @@ import {courseCardProgress} from './course-card-progress.mjs';
 import {isBreastDiagnosis,firstRadiationFraction,weeklyChemoDates,chemoEventsFor,chemoWarningsFor,bloodDateBeforeChemo} from './chemo-schedule.mjs';
 import {chemoAdministrationState,chemoAdministrationSummary} from './chemo-administration.mjs';
 import {COURSE_STATUSES,TREATMENT_TYPES,coursesFor,createPersonDraft,updatePersonDraft,setPersonArchivedDraft,createCourseDraft,updateCourseDraft,setCourseArchivedDraft,previewCourse,formatPhoneRU,phoneDigitsRU,ELN_VALUES} from './patient-model.mjs';
-import {setupEarlyDischargeUI} from './patient-early-ui.mjs';
+import {setupEarlyDischargeUI} from './patient-early-ui.mjs?v=2';
 import {EARLY_DISCHARGE_REASONS} from './patient-early-discharge.mjs';
 
 const el=id=>document.getElementById(id);
@@ -212,22 +212,21 @@ function animateCourseRingUpdates(root,previous){
  void root.offsetWidth;
  requestAnimationFrame(()=>{for(const {ring,target} of updates)if(ring.isConnected)ring.style.strokeDashoffset=target;});
 }
-function courseProgressRow(label,metric,{chemo=false}={}){
+function courseProgressRow(label,metric,{chemo=false,courseId='',expanded=false}={}){
  const value=metric.counted;
  const percent=Math.max(0,Math.min(100,metric.confirmedPercent+metric.inferredPercent));
- return '<div class="course-progress-item'+(chemo?' course-progress-chemo':'')+'">'+
-   '<div class="course-progress-ring" role="progressbar" aria-label="'+esc(label+' (учёт по календарю)')+
+ const tag=chemo?'button':'div';
+ return '<'+tag+' class="course-progress-item'+(chemo?' course-progress-chemo course-progress-chemo-trigger':'')+'"'+
+   (chemo?' type="button" data-c-action="chemo-details" data-course-id="'+esc(courseId)+'" aria-controls="course-chemo-'+esc(courseId)+'" aria-expanded="'+expanded+'" aria-label="Даты ХТ: '+value+' из '+metric.total+'"':'')+'>'+
+   '<span class="course-progress-ring" role="progressbar" aria-label="'+esc(label+' (учёт по календарю)')+
    '" aria-valuemin="0" aria-valuemax="'+Math.max(1,metric.total)+'" aria-valuenow="'+value+'" aria-valuetext="'+value+' из '+metric.total+'">'+
    '<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle class="course-progress-ring-base" cx="60" cy="60" r="51"/>'+
    '<circle class="course-progress-ring-fill" cx="60" cy="60" r="51" pathLength="100" stroke-dasharray="100 100" style="stroke-dashoffset:'+ (100-percent).toFixed(2)+'"'+(percent===0?' visibility="hidden"':'')+'/></svg>'+
-   '<strong class="course-progress-ring-number">'+value+' <small>/ '+metric.total+'</small></strong></div>'+
-   '<div class="course-progress-label">'+esc(label)+'</div></div>';
+   '<strong class="course-progress-ring-number">'+value+' <small>/ '+metric.total+'</small></strong></span>'+
+   '<span class="course-progress-label">'+esc(label)+(chemo?'<svg class="course-chemo-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>':'')+'</span></'+tag+'>';
 }
 const cardPencil='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 5 4 4M4 20l5-1 11-11a2.8 2.8 0 0 0-4-4L5 15z"/></svg>';
-function cardOverflow(label,actions){
- return '<details class="patient-card-overflow"><summary aria-label="'+esc(label)+'" title="'+esc(label)+'"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary><div class="patient-card-overflow-menu">'+actions+'</div></details>';
-}
-function courseProgressMarkup(state,course){
+function courseProgressMarkup(state,course,expanded=false){
  const metrics=courseCardProgress(state,course,localToday());
  const early=course.earlyDischarge;
  const info=early?
@@ -240,7 +239,7 @@ function courseProgressMarkup(state,course){
        '<div class="course-progress-closure">Выписка отложена</div>':'';
  return '<div class="course-progress-bars" data-course-id="'+esc(course.id)+'" aria-label="Прогресс лечения">'+
    courseProgressRow('Сеансы ЛТ',metrics.lt)+
-   (metrics.chemo?courseProgressRow('Капельницы ХТ',metrics.chemo,{chemo:true}):'')+
+   (metrics.chemo?courseProgressRow('Капельницы ХТ',metrics.chemo,{chemo:true,courseId:course.id,expanded}):'')+
    '<div class="course-progress-caption">Прошедшие даты учтены автоматически; пропуски исключаются вручную</div>'+info+'</div>';
 }
 function chemoCourseMarkup(state,course){
@@ -272,7 +271,7 @@ function chemoCourseMarkup(state,course){
    }[outcome]||'Статус требует проверки';
    return '<div class="hlt-plan-item"><b>Кровь '+datestr(labDate)+' → ХТ '+(i+1)+' · '+datestr(date)+esc(status)+'</b><span>Направление: '+esc(label)+'</span><span class="hlt-administration-status'+(outcome==='not-given'||outcome==='cancelled'?' hlt-admin-missed':'')+'">'+esc(deliveryLabel)+'</span></div>';
  }).join('');
- return '<details class="hlt-plan"><summary>ХЛТ · выполнено '+summary.completed+' / '+summary.total+' введений · первое '+datestr(chemo.firstDate)+'</summary>'+
+ return '<div class="hlt-plan course-chemo-plan"><h4>Даты проведения ХТ</h4>'+
    '<p class="hlt-administration-summary">Учтено выполненных: '+summary.completed+
    '; не проводилось: '+summary.notGiven+'; отменено по плану: '+summary.cancelled+
    '. Прошедшая дата учитывается автоматически, но не подтверждает клинический факт проведения.</p>'+
@@ -280,7 +279,7 @@ function chemoCourseMarkup(state,course){
    (summary.completed+summary.upcoming>summary.total?'<p class="hlt-alert">Количество введений превышает заданное. Проверь план.</p>':'')+
    (['active','planned'].includes(course.status)&&extra.some(e=>e.status==='planned'&&e.administrationOutcome!=='not-given'&&e.date>=localToday()&&e.date>(courseProgress(state,course,localToday()).finalDate||''))?'<p class="hlt-alert">Дополнительное введение выходит за границы ЛТ. Проверь план и выданные направления.</p>':'')+
    '<div class="hlt-plan-grid">'+list+'</div>'+ 
-   (chemoWarningsFor(state,course).length?'<div class="hlt-alert">'+chemoWarningsFor(state,course).map(w=>'<p>'+esc(w)+'</p>').join('')+'</div>':'')+'</details>';
+   (chemoWarningsFor(state,course).length?'<div class="hlt-alert">'+chemoWarningsFor(state,course).map(w=>'<p>'+esc(w)+'</p>').join('')+'</div>':'')+'</div>';
 }
 
 function renderCtvOptions(form,group='',state=null){
@@ -411,6 +410,7 @@ export function wireCtv(form,{existing=false,getState=()=>null}={}){
 
 export function createPatientUI({getState,commitState,renderApp,notice,onDischargeRequest=()=>{},onOpenCard=()=>{},getSort=()=> 'order',onSortChange=()=>{},onPersonCreated=()=>{}}){
  let selectedId=null,editor=null,pending=null,search='',statusFilter='all',createIsland=null,createIslandLoading=null;
+ const expandedChemoCourses=new Set();
  const people=()=>getState().people||[];
  const selected=()=>people().find(p=>p.id===selectedId);
  function closeEditor(){
@@ -419,6 +419,7 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
    el('patient-preview').innerHTML='';el('patient-preview').classList.add('hidden');
  }
  function selectPerson(id){
+   if(selectedId!==id)expandedChemoCourses.clear();
    selectedId=id;
    closeEditor();
    render();
@@ -448,9 +449,13 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
       '<button type="button" class="reg-menu-button" data-table-action="menu" data-person-id="'+pid+'" data-course-id="'+cid+'" aria-label="Действия с '+(row.courseId?'курсом':'пациентом')+'" title="Другие действия">⋯</button></div>';
      const diagnosis=row.diagnosis?'<b>'+esc(row.diagnosis)+'</b>':blank;
      const ctv=row.ctv?esc(row.ctv)+(row.boost?'<small class="reg-boost">+ буст</small>':''):blank;
+     const record=people().find(p=>p.id===row.personId),course=getState().patients.find(c=>c.id===row.courseId);
      const actions='<div class="reg-actions"><button type="button" data-table-action="edit-person" data-person-id="'+pid+'" title="Изменить ЭЛН, телефон, ФИО или примечания">Данные</button>'+
       (row.courseId&&!row.earlyCompleted?'<button type="button" data-table-action="edit-course" data-person-id="'+pid+'" data-course-id="'+cid+'" title="Редактировать курс лечения">Курс</button>':
-       !row.courseId?'<button type="button" data-table-action="add-course" data-person-id="'+pid+'" '+(arch?'disabled':'')+'>+ Курс</button>':'')+
+       '')+
+      (!record?.archived?'<button type="button" data-table-action="add-course" data-person-id="'+pid+'">+ Курс</button>':'')+
+      '<button type="button" data-table-action="archive-person" data-person-id="'+pid+'">'+(record?.archived?'Восстановить пациента':'В архив пациента')+'</button>'+
+      (course?'<button type="button" data-table-action="archive-course" data-person-id="'+pid+'" data-course-id="'+cid+'">'+(course.status==='archived'?'Восстановить курс':'В архив курс')+'</button>':'')+
       '</div>';
      const cells=[
       td(esc(row.id),'reg-id'),
@@ -484,6 +489,8 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
 
  function detail(){
    const p=selected();
+   const discharge=el('patient-card-discharge');
+   if(discharge)discharge.disabled=!dischargeCourses().length;
    el('patient-detail').classList.toggle('hidden',!p);
    if(!p){el('patient-detail').innerHTML='';return;}
    const cs=coursesFor(getState(),p.id).slice().sort((a,b)=>a.start.localeCompare(b.start));
@@ -492,10 +499,7 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
    if(personEditing&&el('patient-detail').querySelector?.('#patient-person-form'))return;
    const patientOverview=
     '<div class="patient-header"><div><h3>'+esc(p.name)+'</h3><p>'+esc(p.id)+' '+(p.archived?'· В архиве':'· Карточка активна')+'</p></div><div class="patient-header-actions">'+
-    '<button type="button" class="patient-card-edit-icon" data-p-action="edit" aria-label="Редактировать данные пациента" title="Редактировать данные пациента">'+cardPencil+'</button>'+
-    cardOverflow('Другие действия с пациентом',
-      (!p.archived?'<button type="button" data-p-action="add-course">Новый курс</button>':'')+
-      '<button type="button" data-p-action="archive">'+(p.archived?'Восстановить':'В архив')+'</button>')+'</div></div>'+
+    '<button type="button" class="patient-card-edit-icon" data-p-action="edit" aria-label="Редактировать данные пациента" title="Редактировать данные пациента">'+cardPencil+'</button></div></div>'+
     '<div class="patient-info patient-bento-info"><span class="patient-bento-phone"><b>Телефон</b><span>'+esc(p.phone||'—')+'</span></span><span class="patient-bento-eln"><b>ЭЛН</b><span>'+elnBadge(p.eln)+'</span></span><span class="full"><b>Примечание</b><span>'+esc(p.notes||'—')+'</span></span></div>';
    const detailRoot=el('patient-detail');
    const previousWidths=previousCourseRingOffsets(detailRoot);
@@ -504,21 +508,19 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
     (cs.length?cs.map(c=>
        '<div class="course-card"><div class="course-heading"><div><b>'+esc(c.courseName)+'</b></div><span class="course-type">'+esc(c.treatmentType||'ЛТ')+'</span><span class="course-status">'+esc(stat(c))+'</span>'+
        ((c.status==='early_completed'||c.status==='archived'&&c.previousStatus==='early_completed')?'':'<button type="button" class="patient-card-edit-icon" data-c-action="edit" data-course-id="'+esc(c.id)+'" aria-label="Редактировать курс" title="Редактировать курс">'+cardPencil+'</button>')+
-       cardOverflow('Другие действия с курсом','<button type="button" data-c-action="archive" data-course-id="'+esc(c.id)+'">'+(c.status==='archived'?'Восстановить курс':'Архивировать курс')+'</button>')+'</div>'+
+       '</div>'+
        '<div class="course-facts course-bento-facts">'+
        '<span class="course-fact-diagnosis"><b>Диагноз · МКБ-10</b><span>'+esc(c.diagnosis||'—')+'</span></span>'+
        '<span class="course-fact-ctv"><b>Схема лечения · CTV</b><span>'+esc(currentCtvName(getState(),c)||'—')+(c.boost?' · Буст':'')+'</span></span>'+
        '<span class="course-fact-machine"><b>Аппарат</b><span>'+esc(c.machine)+'</span></span>'+
-       '<span class="course-fact-period"><b>Период ЛТ</b><span>'+ (c.start?esc(datestr(c.start)):'—')+' — '+esc(datestr(courseProgress(getState(),c,localToday()).finalDate))+'</span><small>Окончание по плану</small></span>'+
-       '<span class="course-dose-tile"><b>Фракции</b><span>'+esc(c.total)+'</span></span>'+
+       '<span class="course-fact-period"><b>Даты лечения</b><span>'+ (c.start?esc(datestr(c.start)):'—')+' — '+esc(datestr(courseProgress(getState(),c,localToday()).finalDate))+'</span><small>Окончание по плану</small></span>'+
        '<span class="course-dose-tile"><b>РОД, Гр</b><span>'+esc(fieldText(c,'rod')||'—')+'</span></span>'+
-       '<span class="course-dose-tile"><b>СОД, Гр</b><span>'+esc(fieldText(c,'sod')||'—')+'</span></span></div>'+
+       '<span class="course-dose-tile"><b>СОД, Гр</b><span>'+esc(fieldText(c,'sod')||'—')+'</span></span>'+
+       '<span class="course-dose-tile"><b>Фракции</b><span>'+esc(c.total)+'</span></span></div>'+
        (zoneSummary(c).length?'<div class="course-zone-details">'+zoneSummary(c).map(z=>'<span>'+esc(z.label)+': '+(z.rod==null?'—':asDoseText(z.rod))+' / '+(z.sod==null?'—':asDoseText(z.sod))+' Гр (РОД / СОД)</span>').join('')+'</div>':'')+
-       courseProgressMarkup(getState(),c)+
-       chemoCourseMarkup(getState(),c)+
-       (['active','planned'].includes(c.status)&&courseProgress(getState(),c,localToday()).finalDate&&courseProgress(getState(),c,localToday()).finalDate<=localToday()?
-       '<div class="course-actions"><button type="button" class="course-discharge" data-c-action="discharge" data-course-id="'+esc(c.id)+'">Решить вопрос о выписке</button></div>':'')+'</div>'
-      ).join(''):'<div class="patient-empty">У этого пациента пока нет курсов.'+(!p.archived?' Добавить первый можно через меню «···» рядом с ФИО.':'')+'</div>');
+       courseProgressMarkup(getState(),c,expandedChemoCourses.has(c.id))+
+       (c.treatmentType==='ХЛТ'?'<div id="course-chemo-'+esc(c.id)+'" class="course-chemo-reveal'+(expandedChemoCourses.has(c.id)?' is-expanded':'')+'" aria-hidden="'+!expandedChemoCourses.has(c.id)+'"'+(expandedChemoCourses.has(c.id)?'':' inert')+'><div class="course-chemo-reveal-inner">'+chemoCourseMarkup(getState(),c)+'</div></div>':'')+'</div>'
+      ).join(''):'<div class="patient-empty">У этого пациента пока нет курсов.'+(!p.archived?' Добавить первый можно в разделе «Все пациенты / архив».':'')+'</div>');
    animateCourseRingUpdates(detailRoot,previousWidths);
  }
  function render(){
@@ -724,9 +726,40 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
     '<p>В календаре до изменения: '+prev.old.length+' плановых дат; после: '+prev.next.length+'.</p>',selectedId);
  }
  let earlyUI=null;
+ function dischargeCourses(){
+   const p=selected(),today=localToday();
+   return !p||p.archived?[]:coursesFor(getState(),p.id).filter(c=>['active','planned'].includes(c.status)&&c.start&&c.start<=today);
+ }
+ function requestCardDischarge(courseId){
+   const course=dischargeCourses().find(c=>c.id===courseId);
+   if(!course){notice('Нет начатого незавершённого курса для выписки.');return;}
+   const today=localToday(),progress=courseProgress(getState(),course,today);
+   if(progress.finalDate&&progress.finalDate<=today)onDischargeRequest(course.id);
+   else earlyUI?.openDischarge(course.id);
+ }
+ function openCardDischarge(){
+   if(editor||pending){notice('Сначала сохрани или отмени редактирование.');return;}
+   const candidates=dischargeCourses();
+   if(!candidates.length){notice('Нет начатого незавершённого курса для выписки.');return;}
+   if(candidates.length===1){requestCardDischarge(candidates[0].id);return;}
+   const dialog=el('patient-discharge-course-dialog'),select=el('patient-discharge-course-select');
+   if(!dialog?.showModal||!select)return;
+   select.innerHTML='<option value="">Выбери курс</option>'+candidates.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.courseName)+' · '+esc(c.machine)+' · '+esc(datestr(c.start))+'</option>').join('');
+   dialog.showModal();
+ }
  function setup(){
    earlyUI=setupEarlyDischargeUI({getState,commitState,renderApp,notice,selectPerson,
      editCourse:courseId=>edit('course-edit',courseId),addCourse:()=>edit('course-create')});
+   const discharge=el('patient-card-discharge'),chooser=el('patient-discharge-course-dialog'),chooserForm=el('patient-discharge-course-form');
+   if(discharge)discharge.onclick=openCardDischarge;
+   if(chooserForm)chooserForm.onsubmit=event=>{
+     event.preventDefault();
+     const courseId=el('patient-discharge-course-select').value;
+     if(!courseId)return;
+     chooser.close();requestCardDischarge(courseId);
+   };
+   const chooserCancel=el('patient-discharge-course-cancel');
+   if(chooserCancel)chooserCancel.onclick=()=>chooser.close();
    el('patient-new').onclick=()=>createNew(el('patient-new'));
    el('patient-search').oninput=e=>{search=e.target.value;personRows();};
    el('patient-status-filter').onchange=e=>{statusFilter=e.target.value;personRows();};
@@ -746,13 +779,23 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
      if(action==='edit-person')edit('person-edit');
      else if(action==='edit-course')edit('course-edit',button.dataset.courseId);
      else if(action==='add-course')edit('course-create');
+     else if(action==='archive-person')archivePerson();
+     else if(action==='archive-course')archiveCourse(button.dataset.courseId);
      else el('patient-detail').scrollIntoView({block:'start',behavior:'smooth'});
    };
    el('patient-detail').onclick=e=>{
      const btn=e.target.closest('[data-p-action],[data-c-action]');
      if(!btn)return;
-     const overflow=btn.closest?.('.patient-card-overflow');
-     if(overflow)overflow.open=false;
+     if(btn.dataset.cAction==='chemo-details'){
+       const id=btn.dataset.courseId,panel=btn.closest('.course-card')?.querySelector('.course-chemo-reveal');
+       if(!panel)return;
+       const expanded=btn.getAttribute('aria-expanded')!=='true';
+       if(expanded)expandedChemoCourses.add(id);else expandedChemoCourses.delete(id);
+       btn.setAttribute('aria-expanded',String(expanded));
+       panel.setAttribute('aria-hidden',String(!expanded));panel.inert=!expanded;
+       panel.classList.toggle('is-expanded',expanded);
+       return;
+     }
      if(btn.dataset.pAction==='edit')edit('person-edit');
      if(btn.dataset.pAction==='archive')archivePerson();
      if(btn.dataset.pAction==='add-course')edit('course-create');
@@ -815,7 +858,7 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
    selectPerson(id);
    edit('person-edit');
  }
- function reset(){earlyUI?.close();createIsland?.close({force:true,immediate:true});selectedId=null;search='';statusFilter='all';el('patient-search').value='';el('patient-status-filter').value='all';el('patient-sort').value='order';closeEditor();}
+ function reset(){expandedChemoCourses.clear();earlyUI?.close();createIsland?.close({force:true,immediate:true});selectedId=null;search='';statusFilter='all';el('patient-search').value='';el('patient-status-filter').value='all';el('patient-sort').value='order';closeEditor();}
  return {setup,render,selectPerson,editPerson,createNew,openContextMenu:(request)=>earlyUI?.openMenu(request),reset,
   isEditing:()=>Boolean(editor||pending||createIsland?.isOpen)};
 }

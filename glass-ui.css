@@ -2475,3 +2475,40 @@ html[data-theme="dark"] #patient-card-dialog .patient-card-edit-icon{color:#9ed7
 @media(prefers-reduced-motion:reduce){
  #patient-card-dialog .course-progress-ring-fill{transition:none}
 }
+
+/* Patient card v3: discharge is explicit and requires the existing confirmation. */
+#patient-card-dialog #patient-card-register-toggle[hidden]{display:none!important}
+#patient-card-dialog #patient-card-discharge{
+ background:#b7434d;color:#fff;border:1px solid #b7434d;font-weight:650;
+ padding:10px 18px;border-radius:11px;transition:background-color 140ms
+}
+#patient-card-dialog #patient-card-discharge:hover:not(:disabled){background:#a4323e}
+#patient-card-dialog #patient-card-discharge:disabled{opacity:.42;cursor:not-allowed}
+html[data-theme="dark"] #patient-card-dialog #patient-card-discharge{background:#a93e48;border-color:#be545e;color:#fff}
+.patient-register-table .reg-actions-cell{width:205px}
+.reg-actions{flex-wrap:wrap}
+#patient-card-dialog .course-card .course-progress-chemo-trigger{
+ font:inherit;cursor:pointer;appearance:none;-webkit-appearance:none;border:0;
+ border-radius:18px;background:transparent;color:inherit;
+ transition:background-color 180ms
+}
+#patient-card-dialog .course-progress-chemo-trigger:is(:hover,[aria-expanded="true"]){background:var(--glass-control)}
+#patient-card-dialog .course-progress-chemo-trigger .course-progress-ring{transition:transform 220ms cubic-bezier(.2,.8,.2,1)}
+#patient-card-dialog .course-progress-chemo-trigger:active .course-progress-ring{transform:scale(.94)}
+#patient-card-dialog .course-progress-chemo-trigger:focus-visible{outline:2px solid #659ac8;outline-offset:3px}
+#patient-card-dialog .course-progress-chemo-trigger .course-chemo-chevron{width:13px;height:13px;vertical-align:-2px;margin-left:4px;color:#659ac8;transition:transform 220ms ease}
+#patient-card-dialog .course-progress-chemo-trigger[aria-expanded="true"] .course-chemo-chevron{transform:rotate(180deg)}
+#patient-card-dialog .course-chemo-reveal{
+ display:grid;grid-template-rows:0fr;opacity:0;min-width:0;
+ transition:grid-template-rows 300ms cubic-bezier(.2,.8,.2,1),opacity 210ms ease,margin-top 300ms cubic-bezier(.2,.8,.2,1);
+ margin-top:-10px
+}
+#patient-card-dialog .course-chemo-reveal.is-expanded{grid-template-rows:1fr;opacity:1;margin-top:0}
+#patient-card-dialog .course-chemo-reveal-inner{min-height:0;overflow:hidden}
+#patient-card-dialog .course-chemo-plan{padding:10px;border-radius:13px;border-color:var(--glass-stroke);background:var(--glass-control)}
+#patient-card-dialog .course-chemo-plan h4{font-size:13px;margin:0 0 8px;color:var(--clinical-ink)}
+#patient-card-dialog .course-chemo-plan .hlt-plan-grid{max-height:none;padding:8px 0 0}
+#patient-card-dialog .course-chemo-plan .hlt-plan-item{background:var(--glass-floating);border:1px solid var(--glass-stroke)}
+@media(prefers-reduced-motion:reduce){
+ #patient-card-dialog :is(.course-chemo-reveal,.course-progress-chemo-trigger,.course-progress-chemo-trigger .course-progress-ring,.course-chemo-chevron){transition:none!important}
+}

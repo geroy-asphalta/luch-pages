@@ -3,7 +3,7 @@ import {isWorkingDay,effectiveDay,effectiveDayLabel} from './work-calendar.mjs';
 import {createWorkdayUI} from './workday-ui.mjs?v=3';
 import {createOperationalUI} from './operations-ui.mjs';
 import {ensurePatientModel} from './patient-model.mjs';
-import {createPatientUI} from './patient-ui.mjs?v=29';
+import {createPatientUI} from './patient-ui.mjs?v=30';
 import {createCatalogUI} from './catalog-ui.mjs';
 import {currentCtvName} from './ctv-display.mjs';
 import {courseProgress,localToday,radiationSessionCompletion,dischargeCandidates,dischargeBatchDraft} from './course-progress.mjs?v=6';
@@ -559,7 +559,7 @@ function updateDischargeButton(){
 }
 function showDischargeDialog(courseId=null){
  const dlg=el('discharge-dialog'),today=localToday();
- if(dlg.open||[...document.querySelectorAll('dialog')].some(d=>d.open))return;
+ if(dlg.open||[...document.querySelectorAll('dialog')].some(d=>d.open&&(!courseId||d.id!=='patient-card-dialog')))return;
  let entries;
  if(courseId){
   const course=state.patients.find(c=>c.id===courseId);
@@ -774,6 +774,7 @@ el('maint-form').onsubmit=e=>{
 };
 operations.setup();
 patientUI.setup();
+el('patient-register-open').onclick=()=>{cardDrawer.open();cardDrawer.showRegister(true);};
 // Click patient data on the frozen side to highlight that person's entire
 // schedule. Repeat click clears it. Date-cell selection remains independent;
 // one delegated handler survives redraws and never runs on pointer movement.
