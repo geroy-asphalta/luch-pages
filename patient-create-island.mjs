@@ -200,7 +200,8 @@ export function setupCompactCourse(form){
  const replaceLabel=(node,text)=>{const part=[...node.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(part)part.textContent=text;};
  replaceLabel(course,'Курс / этап ');
  replaceLabel(label('chemoCount'),'Введений ХТ ');
- replaceLabel(label('chemoFirstDate'),'Первое ХТ (C50) ');
+ replaceLabel(label('chemoFirstDate'),'Дата введения ');
+ form.elements.chemoCount.removeAttribute('placeholder');
  chemo.classList.add('course-compact-hlt');
  // Keep the original HLT inputs and controller; only the presentation moves.
  // The existing automatic-date preview stays available as a tooltip.

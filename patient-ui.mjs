@@ -143,7 +143,8 @@ function wireChemo(form,course,getState){
  const count=form.elements.chemoCount,manualDate=form.elements.chemoFirstDate;
  const block=form.querySelector('#chemo-fields'),manual=form.querySelector('#chemo-manual-date');
  const automatic=form.querySelector('#chemo-auto-note'),reanchor=form.querySelector('#chemo-reanchor-wrap');
- let countAutomaticallySet=false;
+ let countAutomaticallySet=false,compactSingle=false,otherCount='';
+ const compact=block.classList.contains('course-compact-hlt');
  const update=()=>{
    const hlt=treatment.value==='ХЛТ';
    const breast=isBreastDiagnosis(form.elements.diagnosis.value);
@@ -151,9 +152,17 @@ function wireChemo(form,course,getState){
    manual.classList.toggle('hidden',!hlt||!breast);
    automatic.classList.toggle('hidden',!hlt||breast);
    count.required=hlt;
+   const single=compact&&hlt&&breast;
+   if(compact){
+     if(single&&!compactSingle)otherCount=count.value;
+     if(!single&&compactSingle)count.value=otherCount;
+     compactSingle=single;
+     count.closest('label').classList.toggle('hidden',single);
+     if(single){count.value='1';count.required=false;}
+   }
    manualDate.required=hlt&&breast;
    reanchor.classList.toggle('hidden',!hlt||breast||!course?.chemo?.firstDate);
-   if(hlt&&breast&&!count.value&&!countAutomaticallySet){
+   if(!compact&&hlt&&breast&&!count.value&&!countAutomaticallySet){
      // Breast courses may have a single administration; operator can choose more.
      count.value='1';countAutomaticallySet=true;
    }
@@ -774,7 +783,7 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
    // Deliberately lazy: a visual effect must not become a mandatory module
    // in the application's startup dependency graph.
    if(createIslandLoading)return createIslandLoading;
-   createIslandLoading=import('./patient-create-island.mjs?v=9').then(({createPatientCreationIsland})=>{
+   createIslandLoading=import('./patient-create-island.mjs?v=10').then(({createPatientCreationIsland})=>{
      createIsland=createPatientCreationIsland({
        dialog,getState,notice,
        personMarkup:()=>personForm(null,{wizard:true}),

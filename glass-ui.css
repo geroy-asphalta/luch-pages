@@ -2268,3 +2268,15 @@ button:is(.patient-create-close,.issue-close,.patient-card-close,.course-icd-clo
  .patient-create-island .compact-course-form .course-compact-hlt:not(.hidden){grid-column:1/-1}
  .patient-create-island .compact-course-form .course-compact-hlt>#chemo-manual-date:not(.hidden){flex:1 1 145px}
 }
+
+/* Match all controls in the compact identity row, including the HLT group.
+   Override the old ID-based panel padding, not the legacy editor. */
+.patient-create-island .compact-course-form #chemo-fields.course-compact-hlt{padding:0;margin:0;border:0}
+.patient-create-island .compact-course-form .course-compact-hlt>label.hidden{display:none!important}
+.patient-create-island .compact-course-form .course-compact-identity :is(label,.course-compact-treatment){gap:6px;line-height:1.3}
+.patient-create-island .compact-course-form .course-compact-identity .course-compact-label{line-height:1.3}
+.patient-create-island .compact-course-form .course-compact-identity :is(input:not([type="checkbox"]),.course-compact-segments){height:39px;min-height:39px;box-sizing:border-box}
+.patient-create-island .compact-course-form .course-compact-identity .course-compact-segment{min-height:0;padding:0;align-self:stretch}
+@media(max-width:700px){
+ .patient-create-island .compact-course-form .course-compact-identity :is(input:not([type="checkbox"]),.course-compact-segments){height:42px;min-height:42px}
+}
