@@ -167,6 +167,9 @@ function wireChemo(form,course,getState){
        proposal?'<p>Первое ХТ: <b>'+esc(datestr(proposal))+'</b> (первая плановая фракция ЛТ). Следующие — через 7 календарных дней.</p>':
        '<p>Пока не указана дата начала ЛТ или нет доступного первого сеанса, расписание ХТ будет ожидать дату.</p>';
    }
+   if(block.classList.contains('course-compact-hlt')){
+     count.title=hlt&&!breast?automatic.textContent.trim():'';
+   }
  };
  for(const field of [treatment,form.elements.start,form.elements.machine,form.elements.status,form.elements.total])
    field.addEventListener('change',update);
@@ -771,7 +774,7 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
    // Deliberately lazy: a visual effect must not become a mandatory module
    // in the application's startup dependency graph.
    if(createIslandLoading)return createIslandLoading;
-   createIslandLoading=import('./patient-create-island.mjs?v=8').then(({createPatientCreationIsland})=>{
+   createIslandLoading=import('./patient-create-island.mjs?v=9').then(({createPatientCreationIsland})=>{
      createIsland=createPatientCreationIsland({
        dialog,getState,notice,
        personMarkup:()=>personForm(null,{wizard:true}),

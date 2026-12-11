@@ -197,16 +197,22 @@ export function setupCompactCourse(form){
  const doseRow=group('course-compact-dose-row',doses,doseOptions);
  const clinical=group('course-compact-card course-compact-clinical wide',diag.box,scheme,manual,doseRow,calcNote,suggestion);
  course.classList.add('course-compact-name');
- const identity=group('course-compact-identity wide',course,segmented);
+ const replaceLabel=(node,text)=>{const part=[...node.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(part)part.textContent=text;};
+ replaceLabel(course,'Курс / этап ');
+ replaceLabel(label('chemoCount'),'Введений ХТ ');
+ replaceLabel(label('chemoFirstDate'),'Первое ХТ (C50) ');
+ chemo.classList.add('course-compact-hlt');
+ // Keep the original HLT inputs and controller; only the presentation moves.
+ // The existing automatic-date preview stays available as a tooltip.
+ chemo.append(warning);
+ const identity=group('course-compact-identity wide',course,segmented,chemo);
  const schedule=group('course-compact-schedule wide',machine,start);
  status.hidden=true;status.classList.add('hidden');
  form.elements.status.value='planned';
  // Keep the original named value in the form for compatibility, but do not
  // expose a redundant course-notes editor in the new-patient wizard.
  notes.hidden=true;notes.classList.add('hidden');
- // The original warning remains visible whenever the HLT controls are visible.
- chemo.append(warning);
- form.append(identity,clinical,schedule,chemo,status,notes,actions);
+ form.append(identity,clinical,schedule,status,notes,actions);
  treatment.remove();
  form.classList.add('compact-course-form');
  const update=()=>{
