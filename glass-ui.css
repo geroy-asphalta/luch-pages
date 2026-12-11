@@ -2286,12 +2286,16 @@ button:is(.patient-create-close,.issue-close,.patient-card-close,.course-icd-clo
    No new nodes, cell dimensions, stacking layers or date-cell paint changes.
    Keep the existing selected-row fill, even for an HLT course. */
 .workspace[data-panel="calendar"] .calendar tbody td.name.sticky:has(.calendar-patient-primary > .type-tag){
- box-shadow:inset 0 0 0 1px #a88bcd;
- /* The original grid borders would form a second line beside the inset rim.
-    Keep their width so the frozen column geometry does not change. */
+ /* The sticky surface must cover its entire rectangular footprint.
+    Only the inner decorative rim may have rounded corners. */
+ border-radius:0;
+ background-clip:border-box;
  border-right-color:transparent;
  border-bottom-color:transparent;
- border-radius:7px;
+}
+.workspace[data-panel="calendar"] .calendar tbody td.name.sticky:has(.calendar-patient-primary > .type-tag)::after{
+ content:"";position:absolute;inset:0;
+ border:1px solid #a88bcd;border-radius:7px;pointer-events:none;
 }
 .workspace[data-panel="calendar"] .calendar tbody tr:not(.patient-row-active) > td.name.sticky:has(.calendar-patient-primary > .type-tag){
  background-color:#f3edf9;
@@ -2301,8 +2305,8 @@ button:is(.patient-create-close,.issue-close,.patient-card-close,.course-icd-clo
  line-height:1.15;padding:2px 6px;border-radius:6px;
  color:#70459e;background:#dfcef3;
 }
-html[data-theme="dark"] .workspace[data-panel="calendar"] .calendar tbody td.name.sticky:has(.calendar-patient-primary > .type-tag){
- box-shadow:inset 0 0 0 1px #aa8acb;
+html[data-theme="dark"] .workspace[data-panel="calendar"] .calendar tbody td.name.sticky:has(.calendar-patient-primary > .type-tag)::after{
+ border-color:#aa8acb;
 }
 html[data-theme="dark"] .workspace[data-panel="calendar"] .calendar tbody tr:not(.patient-row-active) > td.name.sticky:has(.calendar-patient-primary > .type-tag){
  background-color:#393047;
@@ -2311,6 +2315,6 @@ html[data-theme="dark"] .workspace[data-panel="calendar"] .calendar tbody td.nam
  color:#eadbff;background:#62477e;
 }
 @media(forced-colors:active){
- .workspace[data-panel="calendar"] .calendar tbody td.name.sticky:has(.calendar-patient-primary > .type-tag){outline:1px solid Highlight;outline-offset:-1px}
+ .workspace[data-panel="calendar"] .calendar tbody td.name.sticky:has(.calendar-patient-primary > .type-tag)::after{border-color:Highlight}
  .workspace[data-panel="calendar"] .calendar tbody td.name.sticky .calendar-patient-primary > .type-tag{outline:1px solid currentColor;outline-offset:-1px}
 }
