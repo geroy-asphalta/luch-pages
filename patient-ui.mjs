@@ -501,7 +501,7 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
     '<div class="patient-header"><div><h3>'+esc(p.name)+'</h3><p>'+esc(p.id)+' '+(p.archived?'· В архиве':'· Карточка активна')+'</p></div><div class="patient-header-actions">'+
     '<button type="button" data-p-action="edit">Изменить данные</button>'+
     '<button type="button" data-p-action="archive">'+(p.archived?'Восстановить':'В архив')+'</button></div></div>'+
-    '<div class="patient-info"><span><b>ЭЛН:</b> '+elnBadge(p.eln)+'</span><span><b>Телефон:</b> '+esc(p.phone||'—')+'</span><span class="full"><b>Примечание:</b> '+esc(p.notes||'—')+'</span></div>';
+    '<div class="patient-info patient-bento-info"><span class="patient-bento-phone"><b>Телефон</b><span>'+esc(p.phone||'—')+'</span></span><span class="patient-bento-eln"><b>ЭЛН</b><span>'+elnBadge(p.eln)+'</span></span><span class="full"><b>Примечание</b><span>'+esc(p.notes||'—')+'</span></span></div>';
    const detailRoot=el('patient-detail');
    const previousWidths=previousCourseBarWidths(detailRoot);
    detailRoot.innerHTML=(personEditing?personInlineForm(p):patientOverview)+
@@ -509,7 +509,14 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
     (cs.length?cs.map(c=>
        '<div class="course-card"><div class="course-heading"><div><b>'+esc(c.courseName)+'</b></div><span class="course-type">'+esc(c.treatmentType||'ЛТ')+'</span><span class="course-status">'+esc(stat(c))+'</span></div>'+
        courseProgressMarkup(getState(),c)+
-       '<div class="course-facts"><span><b>Ds:</b> '+esc(c.diagnosis||'—')+'</span><span><b>CTV:</b> '+esc(currentCtvName(getState(),c)||'—')+(c.boost?' · Буст':'')+'</span><span><b>Аппарат:</b> '+esc(c.machine)+'</span><span><b>Начало:</b> '+(c.start?datestr(c.start):'пока неизвестно')+'</span><span><b>Фракций:</b> '+c.total+'</span><span><b>РОД:</b> '+(fieldText(c,'rod')?esc(fieldText(c,'rod'))+' Гр':'не указана')+'</span><span><b>СОД:</b> '+(fieldText(c,'sod')?esc(fieldText(c,'sod'))+' Гр':'не указана')+'</span></div>'+ 
+       '<div class="course-facts course-bento-facts">'+
+       '<span class="course-fact-diagnosis"><b>Диагноз · МКБ-10</b><span>'+esc(c.diagnosis||'—')+'</span></span>'+
+       '<span class="course-fact-ctv"><b>Схема лечения · CTV</b><span>'+esc(currentCtvName(getState(),c)||'—')+(c.boost?' · Буст':'')+'</span></span>'+
+       '<span class="course-fact-machine"><b>Аппарат</b><span>'+esc(c.machine)+'</span></span>'+
+       '<span class="course-fact-period"><b>Период ЛТ</b><span>'+ (c.start?esc(datestr(c.start)):'—')+' — '+esc(datestr(courseProgress(getState(),c,localToday()).finalDate))+'</span><small>Окончание по плану</small></span>'+
+       '<span class="course-dose-tile"><b>Фракции</b><span>'+esc(c.total)+'</span></span>'+
+       '<span class="course-dose-tile"><b>РОД, Гр</b><span>'+esc(fieldText(c,'rod')||'—')+'</span></span>'+
+       '<span class="course-dose-tile"><b>СОД, Гр</b><span>'+esc(fieldText(c,'sod')||'—')+'</span></span></div>'+
        (zoneSummary(c).length?'<div class="course-zone-details">'+zoneSummary(c).map(z=>'<span>'+esc(z.label)+': '+(z.rod==null?'—':asDoseText(z.rod))+' / '+(z.sod==null?'—':asDoseText(z.sod))+' Гр (РОД / СОД)</span>').join('')+'</div>':'')+
        chemoCourseMarkup(getState(),c)+
        '<div class="course-actions">'+((c.status==='early_completed'||c.status==='archived'&&c.previousStatus==='early_completed')?'':'<button type="button" data-c-action="edit" data-course-id="'+esc(c.id)+'">Редактировать</button>')+

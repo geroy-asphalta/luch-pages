@@ -2339,3 +2339,74 @@ html[data-theme="dark"] .workspace[data-panel="calendar"] .calendar tbody td.nam
 .workspace[data-panel="calendar"] .calendar td.day.session.has-treatment-event.maintenance-final .calendar-event-icon{height:25px}
 .workspace[data-panel="calendar"] .calendar td.day.session.has-treatment-event.maintenance-final .calendar-treatment-events--both{top:13px;height:28px}
 .workspace[data-panel="calendar"] .calendar td.day.session.has-treatment-event.maintenance-final .calendar-treatment-events--both .calendar-event-icon{height:13px}
+
+/* Patient card: Clinical Dashboard + Bento. Only the read-only overview changes.
+   Existing inline editor, archive, course actions and calendar remain intact. */
+#patient-card-dialog .patient-card-content .patient-header{align-items:center;gap:12px}
+#patient-card-dialog .patient-card-content .patient-header h3{font-size:clamp(20px,2.4vw,25px);line-height:1.25;overflow-wrap:anywhere}
+#patient-card-dialog .patient-card-content .patient-header>div:first-child{min-width:0}
+#patient-card-dialog .patient-bento-info{
+ grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:8px;
+ margin:14px 0 0;padding:0;border:0
+}
+#patient-card-dialog .patient-bento-info>span,
+#patient-card-dialog .course-bento-facts>span,
+#patient-card-dialog .course-card .course-progress-item{
+ min-width:0;display:flex;flex-direction:column;gap:5px;
+ padding:12px;border:1px solid var(--glass-stroke);border-radius:13px;
+ background:var(--glass-control);color:var(--clinical-ink);overflow-wrap:anywhere
+}
+#patient-card-dialog .patient-bento-info>span>b,
+#patient-card-dialog .course-bento-facts>span>b{
+ font-size:11px;line-height:1.3;font-weight:550;color:var(--clinical-subtle)
+}
+#patient-card-dialog .patient-bento-info>span>span,
+#patient-card-dialog .course-bento-facts>span>span{font-size:14px;font-weight:600;line-height:1.35;min-width:0}
+#patient-card-dialog .patient-bento-info>.full>span{white-space:pre-wrap;font-size:13px;font-weight:400}
+#patient-card-dialog .patient-courses-title{margin:20px 0 10px}
+#patient-card-dialog .course-card{
+ display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);
+ gap:10px;padding:14px;border:1px solid var(--glass-stroke);
+ border-radius:17px;background:var(--glass-floating);min-width:0
+}
+#patient-card-dialog .course-card> :not(.course-bento-facts):not(.course-progress-bars){grid-column:1/-1;min-width:0}
+#patient-card-dialog .course-card .course-heading{grid-row:1;align-items:center}
+#patient-card-dialog .course-card .course-heading b{font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+#patient-card-dialog .course-bento-facts{
+ grid-column:1;grid-row:2;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+ gap:8px;margin:0;align-content:start;min-width:0
+}
+#patient-card-dialog .course-bento-facts .course-fact-diagnosis{grid-column:span 2}
+#patient-card-dialog .course-bento-facts .course-fact-ctv{grid-column:span 4}
+#patient-card-dialog .course-bento-facts .course-fact-machine{grid-column:span 2}
+#patient-card-dialog .course-bento-facts .course-fact-period{grid-column:span 4}
+#patient-card-dialog .course-bento-facts .course-fact-period small{font-size:10px;color:var(--clinical-subtle)}
+#patient-card-dialog .course-bento-facts .course-dose-tile{
+ grid-column:span 2;padding:10px 5px;text-align:center;align-items:center;justify-content:center
+}
+#patient-card-dialog .course-bento-facts .course-dose-tile>span{
+ font-size:22px;font-weight:650;font-variant-numeric:tabular-nums;max-width:100%;overflow-wrap:anywhere
+}
+#patient-card-dialog .course-card .course-progress-bars{
+ grid-column:2;grid-row:2;display:grid;gap:8px;margin:0;align-content:start;min-width:0
+}
+#patient-card-dialog .course-card .course-progress-item{gap:8px;padding:12px}
+#patient-card-dialog .course-card .course-progress-label{display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-size:12px;color:var(--clinical-subtle)}
+#patient-card-dialog .course-card .course-progress-label strong{font-size:28px;line-height:1.1;color:var(--clinical-ink)}
+#patient-card-dialog .course-card .course-progress-track{height:8px}
+#patient-card-dialog .course-card .course-progress-caption{font-size:10px;color:var(--clinical-subtle)}
+#patient-card-dialog .course-card .course-progress-closure{margin:0;padding:8px;color:var(--clinical-subtle)}
+#patient-card-dialog .course-card :is(.course-zone-details,.hlt-plan,.course-hint,.course-actions){margin:0}
+#patient-card-dialog .course-card .course-actions{flex-wrap:wrap;border-color:var(--glass-stroke);padding-top:10px}
+#patient-card-dialog .course-card .course-actions button{border-radius:10px}
+@media(max-width:700px){
+ #patient-card-dialog .patient-bento-info{gap:7px}
+ #patient-card-dialog .course-card{grid-template-columns:minmax(0,1fr);gap:8px;padding:10px}
+ #patient-card-dialog .course-bento-facts{grid-column:1;grid-row:2}
+ #patient-card-dialog .course-card .course-progress-bars{grid-column:1;grid-row:3;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #patient-card-dialog .course-card .course-progress-bars:has(>.course-progress-item:only-child){grid-template-columns:minmax(0,1fr)}
+ #patient-card-dialog .course-card .course-progress-bars:not(:has(>.course-progress-item:nth-child(2)))>.course-progress-item{grid-column:1/-1}
+ #patient-card-dialog .course-card .course-progress-closure{grid-column:1/-1}
+ #patient-card-dialog .course-card .course-progress-label strong{font-size:23px}
+ #patient-card-dialog .course-bento-facts .course-dose-tile>span{font-size:20px}
+}
