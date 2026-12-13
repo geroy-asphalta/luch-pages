@@ -540,7 +540,7 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
     '<label>ЭЛН <select name="eln" class="eln-select '+elnClass(eln)+'">'+opts([['','Не выбрано'],['Да','Да'],['Нет','Нет']],eln)+'</select></label>'+
     '<label>Телефон <input name="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="+7 (999) 123-45-67" value="'+esc(formatPhoneRU(p?.phone||''))+'" maxlength="18"></label>'+
     '<label class="wide">Примечания <textarea name="notes" maxlength="500" rows="3">'+esc(p?.notes||'')+'</textarea></label>'+
-    (wizard?'<div class="patient-form-actions patient-create-form-actions"><button type="button" data-create-cancel>Отмена</button><button type="button" class="primary" data-create-person-save>Сохранить</button><button type="button" class="patient-create-next" data-create-next>Далее →</button></div>':
+    (wizard?'<div class="patient-form-actions patient-create-form-actions"><button type="button" data-create-cancel>Отмена</button><button type="button" class="primary" data-create-person-save>Сохранить</button><button type="button" class="patient-create-next" data-create-next>Далее</button></div>':
      '<div class="patient-form-actions"><button type="submit" class="primary">Сохранить</button><button type="button" id="patient-edit-cancel">Отмена</button></div>')+
     '</form>';
  }
