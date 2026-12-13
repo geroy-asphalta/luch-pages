@@ -590,7 +590,7 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
     '</div>'+
     '<label class="wide">Примечания к курсу <textarea name="notes" maxlength="500" rows="3">'+esc(d.notes||'')+'</textarea></label>'+
     '<div class="patient-hlt-note wide">Даты ХТ — административный план, а не подтверждение проведения или медицинское назначение. Перед сохранением проверь их и направления на анализы.</div>'+
-    (wizard?'<div class="patient-form-actions wide patient-create-form-actions"><button type="button" data-create-back>← Назад</button><button type="submit" class="primary">Сохранить</button></div>':
+    (wizard?'<div class="patient-form-actions wide patient-create-form-actions"><button type="button" data-create-back>Назад</button><button type="submit" class="primary">Сохранить</button></div>':
      '<div class="patient-form-actions wide"><button type="submit" class="primary">Сохранить</button><button type="button" id="patient-edit-cancel">Закрыть</button></div>')+
     '</form>';
  }
@@ -844,7 +844,7 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
    // Deliberately lazy: a visual effect must not become a mandatory module
    // in the application's startup dependency graph.
    if(createIslandLoading)return createIslandLoading;
-   createIslandLoading=import('./patient-create-island.mjs?v=11').then(({createPatientCreationIsland})=>{
+   createIslandLoading=import('./patient-create-island.mjs?v=12').then(({createPatientCreationIsland})=>{
      createIsland=createPatientCreationIsland({
        dialog,getState,notice,
        personMarkup:()=>personForm(null,{wizard:true}),

@@ -326,6 +326,9 @@ export function createPatientCreationIsland({
   compactCleanup?.();compactCleanup=null;
   el(dialog,'#patient-create-title').textContent='Добавить пациента';
   el(dialog,'#patient-create-subtitle').textContent='Данные пациента сохраняются только после нажатия «Сохранить».';
+  el(dialog,'#patient-create-subtitle').hidden=false;
+  dialog.setAttribute('aria-describedby','patient-create-subtitle');
+  if(firstStep?.querySelector('b'))firstStep.querySelector('b').textContent='1';
   personStep.innerHTML='';courseStep.innerHTML='';
   personStep.classList.remove('hidden');
   courseStep.classList.add('hidden');
@@ -389,10 +392,15 @@ export function createPatientCreationIsland({
   clearAnimation();
   const previous=dialog.open?dialog.getBoundingClientRect():null;
   stage=next;
-  el(dialog,'#patient-create-title').textContent=next===2?'Новый курс':'Добавить пациента';
-  el(dialog,'#patient-create-subtitle').textContent=next===2?
-   courseStep.querySelector('[data-create-person-name]')?.textContent||'':
-   'Данные пациента сохраняются только после нажатия «Сохранить».';
+  el(dialog,'#patient-create-title').textContent=next===2?
+   courseStep.querySelector('[data-create-person-name]')?.textContent||currentPersonForm()?.elements.name.value.trim()||'Пациент':
+   'Добавить пациента';
+  const subtitle=el(dialog,'#patient-create-subtitle');
+  subtitle.hidden=next===2;
+  subtitle.textContent=next===2?'':'Данные пациента сохраняются только после нажатия «Сохранить».';
+  if(next===2)dialog.removeAttribute('aria-describedby');
+  else dialog.setAttribute('aria-describedby','patient-create-subtitle');
+  if(firstStep?.querySelector('b'))firstStep.querySelector('b').textContent=next===2?'✓':'1';
   personStep.classList.toggle('hidden',next!==1);
   courseStep.classList.toggle('hidden',next!==2);
   dialog.classList.toggle('is-course',next===2);

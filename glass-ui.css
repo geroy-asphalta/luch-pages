@@ -2614,3 +2614,29 @@ html[data-theme="dark"] #patient-card-dialog .course-type-hlt{color:#eadbff;back
  html[data-theme="dark"] dialog.course-icd-popup{background:#202e3a}
  dialog.course-icd-popup::backdrop{background:rgba(16,35,48,.20)}
 }
+
+/* Desktop wizard: stable, compact progress capsule and matching action buttons. */
+@media(min-width:701px){
+ .patient-create-island .patient-create-progress,
+ .patient-create-island.is-course .patient-create-progress{
+  box-sizing:border-box;flex:0 0 38px;width:290px;max-width:calc(100% - 32px);
+  height:38px;margin:6px auto 12px;padding:0 10px;gap:8px;
+  border:1px solid var(--glass-stroke);border-radius:999px;
+  background:var(--glass-control);font-size:11px;
+ }
+ .patient-create-island .patient-create-progress>span:not(.patient-create-progress-line){flex:0 0 auto;gap:6px}
+ .patient-create-island .patient-create-progress b,
+ .patient-create-island.is-course .patient-create-progress b{width:20px;height:20px;font-size:11px;box-sizing:border-box}
+ .patient-create-island .patient-create-progress-line{flex:1 1 0;min-width:12px}
+ .patient-create-island-heading{min-width:0}
+ .patient-create-island.is-course .patient-create-island-heading h2{overflow-wrap:anywhere}
+ .patient-create-island .patient-create-course-step .patient-create-form-actions{align-items:stretch;gap:8px}
+ .patient-create-island .patient-create-course-step .patient-create-form-actions>button{
+  box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+  flex:0 0 auto;height:42px;min-height:42px;min-width:80px;
+  padding:0 16px;border:1px solid var(--glass-stroke);border-radius:999px;
+  font-size:12px;font-weight:650;line-height:1.2;white-space:nowrap;
+ }
+ .patient-create-island .patient-create-course-step .patient-create-form-actions>button.primary{border-color:#347c99}
+ html[data-theme="dark"] .patient-create-island .patient-create-course-step .patient-create-form-actions>button.primary{border-color:var(--glass-stroke)}
+}
