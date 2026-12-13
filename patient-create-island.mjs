@@ -245,6 +245,47 @@ export function setupCompactCourse(form,{editing=false}={}){
  return ()=>{observer.disconnect();diag.dispose();};
 }
 
+/* Compose the already wired compact editor into the original course card.
+   Move the named fields, not copies; leave saved progress and timeline intact. */
+export function placeCompactCourseInCard(form,card){
+ const doc=form.ownerDocument;
+ const label=name=>form.elements[name].closest('label');
+ const node=(cls,...children)=>{const div=doc.createElement('div');div.className=cls;div.append(...children);return div;};
+ const saved=[...card.childNodes];
+ const progress=card.querySelector('.course-progress-bars');
+ const timeline=card.querySelector('.course-chemo-reveal');
+ const treatment=form.querySelector('.course-compact-treatment');
+ const diag=form.querySelector('.course-compact-diagnosis');
+ const scheme=form.querySelector('#ctv-quick').closest('label');
+ const doseOptions=form.querySelector('.course-compact-dose-options');
+ const manual=form.querySelector('.course-ctv-manual');
+ const calc=form.querySelector('.course-ctv-calculation-note');
+ const suggestion=form.querySelector('#ctv-dose-suggestion');
+ const chemo=form.querySelector('#chemo-fields');
+ const actions=form.querySelector('.patient-form-actions');
+ const rename=form.querySelector('.course-ctv-rename-note');
+ if(![progress,treatment,diag,scheme,doseOptions,manual,calc,suggestion,chemo,actions].every(Boolean))throw Error('Missing course editor controls');
+ const tile=(field,cls)=>{field.classList.add('inline-course-tile',cls);return field;};
+ const heading=node('course-heading inline-course-heading wide',label('courseName'),treatment,label('status'));
+ const facts=node('course-facts course-bento-facts inline-course-facts wide',
+  tile(diag,'course-fact-diagnosis'),tile(scheme,'course-fact-ctv'),
+  tile(label('machine'),'course-fact-machine'),tile(label('start'),'course-fact-period'),
+  tile(label('dose'),'course-dose-tile'),tile(label('sod'),'course-dose-tile'),tile(label('total'),'course-dose-tile'));
+ const notes=doc.createElement('details');notes.className='inline-course-notes wide';
+ const summary=doc.createElement('summary');summary.textContent='Примечания к курсу';
+ notes.append(summary,label('notes'));
+ const body=node('inline-course-options wide',...(rename?[rename]:[]),manual,doseOptions,calc,suggestion);
+ const chemoSection=node('inline-course-chemo wide',chemo);
+ form.replaceChildren(heading,facts,body,progress,...(timeline?[timeline]:[]),chemoSection,notes,actions);
+ form.classList.add('inline-course-form');
+ card.classList.add('patient-create-island','compact-course-editor','is-course-editing');
+ card.replaceChildren(form);
+ return ()=>{
+  card.replaceChildren(...saved);
+  card.classList.remove('patient-create-island','compact-course-editor','is-course-editing');
+ };
+}
+
 export function createPatientCreationIsland({
  dialog,doc=document,win=window,getState,personMarkup,courseMarkup,
  bindPerson,bindCourse,createPerson,createCourse,onSaved,notice

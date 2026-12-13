@@ -518,6 +518,7 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
    const personEditing=editor?.kind==='person-edit'&&editor.personId===p.id;
    // Preserve unsaved inline fields if another part of the app re-renders.
    if(personEditing&&el('patient-detail').querySelector?.('#patient-person-form'))return;
+   if(editor?.kind==='course-edit'&&editor.personId===p.id&&el('patient-detail').querySelector?.('.inline-course-form'))return;
    const patientOverview=
     '<div class="patient-header"><div><h3>'+esc(p.name)+'</h3><p>'+esc(p.id)+' '+(p.archived?'· В архиве':'· Карточка активна')+'</p></div><div class="patient-header-actions">'+
     '<button type="button" class="patient-card-edit-icon" data-p-action="edit" aria-label="Редактировать данные пациента" title="Редактировать данные пациента">'+cardPencil+'</button></div></div>'+
@@ -527,7 +528,7 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
    detailRoot.innerHTML=(personEditing?personInlineForm(p):patientOverview)+
     '<div class="patient-courses-title"><h3>Схема лечения</h3></div>'+
     (cs.length?cs.map(c=>
-       '<div class="course-card"><div class="course-heading"><div><b>'+esc(c.courseName)+'</b></div><span class="course-type'+(c.treatmentType==='ХЛТ'?' course-type-hlt':'')+'">'+esc(c.treatmentType||'ЛТ')+'</span><span class="course-status">'+esc(stat(c))+'</span>'+
+       '<div class="course-card" data-course-card-id="'+esc(c.id)+'"><div class="course-heading"><div><b>'+esc(c.courseName)+'</b></div><span class="course-type'+(c.treatmentType==='ХЛТ'?' course-type-hlt':'')+'">'+esc(c.treatmentType||'ЛТ')+'</span><span class="course-status">'+esc(stat(c))+'</span>'+
        ((c.status==='early_completed'||c.status==='archived'&&c.previousStatus==='early_completed')?'':'<button type="button" class="patient-card-edit-icon" data-c-action="edit" data-course-id="'+esc(c.id)+'" aria-label="Редактировать курс" title="Редактировать курс">'+cardPencil+'</button>')+
        '</div>'+
        '<div class="course-facts course-bento-facts">'+
@@ -634,25 +635,39 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
    // Load the same optional compact course component as patient creation.
    // Keep the legacy mobile editor and a working fallback if loading fails.
    const ticket=editor;
-   let compose=null;
+   let compose=null,placeInline=null;
    if(kind.startsWith('course')&&globalThis.matchMedia?.('(min-width:701px)').matches){
-     try{compose=(await import('./patient-create-island.mjs?v=13')).setupCompactCourse;}
+     try{
+       const component=await import('./patient-create-island.mjs?v=14');
+       compose=component.setupCompactCourse;placeInline=component.placeCompactCourseInCard;
+     }
      catch(error){console.warn('Compact course editor unavailable',error);}
      if(editor!==ticket)return;
    }
    const html=creating?personForm(null):courseForm(course,p,{compact:Boolean(compose)});
    el('patient-editor').innerHTML=html;
+   let inlineCard=null;
    if(compose){
      try{
-       compactEditorCleanup=compose(el('patient-course-form'),{editing:true});
-       el('patient-editor').classList.add('patient-create-island','compact-course-editor');
+       const form=el('patient-course-form');
+       compactEditorCleanup=compose(form,{editing:true});
+       const card=kind==='course-edit'&&course&&placeInline?
+         [...el('patient-detail').querySelectorAll('[data-course-card-id]')].find(n=>n.dataset.courseCardId===course.id):null;
+       if(card){
+         const dispose=compactEditorCleanup;
+         const restore=placeInline(form,card);
+         compactEditorCleanup=()=>{dispose?.();restore();};
+         inlineCard=card;
+         el('patient-editor').innerHTML='';
+       }else el('patient-editor').classList.add('patient-create-island','compact-course-editor');
      }catch(error){
+       compactEditorCleanup?.();compactEditorCleanup=null;
        console.warn('Compact course composition failed; using original editor',error);
        el('patient-editor').innerHTML=courseForm(course,p);
      }
    }
-   el('patient-editor').classList.remove('hidden');
-   el('patient-edit-cancel').onclick=closeEditor;
+   el('patient-editor').classList.toggle('hidden',Boolean(inlineCard));
+   el('patient-edit-cancel').onclick=()=>{closeEditor();detail();};
    if(kind.startsWith('person')){const form=el('patient-person-form');wirePatientFields(form);form.onsubmit=submitPerson;form.elements.name?.focus?.();}
    else {
      const form=el('patient-course-form');
@@ -662,7 +677,8 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
      chemoControl.update();
      form.onsubmit=submitCourse;
    }
-   el('patient-editor').scrollIntoView({block:'nearest',behavior:'smooth'});
+   if(inlineCard)inlineCard.scrollIntoView({block:'nearest',behavior:'smooth'});
+   else el('patient-editor').scrollIntoView({block:'nearest',behavior:'smooth'});
  }
  function showPreview(result,description,details='',afterCommitId=null,isNewPerson=false){
    if(result.error){notice(result.error);return;}
@@ -878,7 +894,7 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
    // Deliberately lazy: a visual effect must not become a mandatory module
    // in the application's startup dependency graph.
    if(createIslandLoading)return createIslandLoading;
-   createIslandLoading=import('./patient-create-island.mjs?v=13').then(({createPatientCreationIsland})=>{
+   createIslandLoading=import('./patient-create-island.mjs?v=14').then(({createPatientCreationIsland})=>{
      createIsland=createPatientCreationIsland({
        dialog,getState,notice,
        personMarkup:()=>personForm(null,{wizard:true}),
