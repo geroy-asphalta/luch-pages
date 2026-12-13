@@ -2651,3 +2651,65 @@ html[data-theme="dark"] #patient-card-dialog .course-type-hlt{color:#eadbff;back
   box-sizing:border-box;flex:0 0 15px;width:15px;height:15px;min-width:15px;min-height:15px;margin:0;
  }
 }
+
+/* Desktop button system — the approved patient wizard capsule, shared across
+   application chrome and action rows. Keep dense icon controls, menu rows,
+   segmented selectors, clinical cells and mobile geometry independent. */
+@media(min-width:701px){
+ :root{
+  --luch-button-radius:999px;
+  --luch-button-height:42px;
+  --luch-button-padding:16px;
+  --luch-button-weight:650;
+ }
+ /* Standalone actions in dialogs, forms, patient cards and admin sections.
+    Min-height (not a fixed height) allows long labels to wrap safely. */
+ html body :is(.patient-create-discard-actions,.patient-form-actions,
+  .issue-dialog-actions,.discharge-actions,.preview-actions,.ops-form,
+  .maintenance-form,.workday-form,.catalog-form-actions,
+  .patient-courses-title,.section-title,.patient-header-actions,
+  .course-actions,.ctv-suggest-details) button:not([hidden]):not(.action-with-icon):not(.catalog-add-button):not(.patient-card-edit-icon):not(.issue-close),
+ #patient-card-dialog #patient-card-discharge,
+ #patient-card-dialog #patient-card-register-toggle:not([hidden]),
+ #patient-card-dialog .course-card .course-actions button:not([hidden]){
+  box-sizing:border-box;
+  min-height:var(--luch-button-height);
+  padding:0 var(--luch-button-padding);
+  border-radius:var(--luch-button-radius);
+  font-size:12px;font-weight:var(--luch-button-weight);line-height:1.3;
+  display:inline-flex;align-items:center;justify-content:center;text-align:center;
+ }
+ /* Secondary actions in compact lists: same capsule, smaller density tier. */
+ html body :is(.reg-actions,.workday-actions,.maintenance-entry-head,
+  .maintenance-choice,.list-item,.catalog-actions,.catalog-detail-actions,
+  .catalog-zones-heading,.calendar-note-form-actions) button:not([hidden]):not(.reg-menu-button){
+  box-sizing:border-box;min-height:32px;padding:4px 12px;
+  border-radius:var(--luch-button-radius);font-weight:var(--luch-button-weight);
+  line-height:1.3;
+ }
+ /* Toolbar, topbar, sidebar and icon-only buttons retain their footprint.
+    Shared radius on both filter and adjacent toolbar actions is intentional. */
+ html body .topbar :is(#cloud-open,#theme-toggle,#reset),
+ html body .sidebar .nav,
+ html body .sidebar .glass-nav-indicator,
+ html body .workspace[data-panel="calendar"] .toolbar :is(button.action-with-icon,.machine-filter-trigger,#clear-selected),
+ html body #stats .today-tasks-toggle,
+ html body .workspace[data-panel="calendar"] .calendar-toolbar-right .month-controls>button,
+ html body .today-tasks-nav button,
+ html body .patient-create-close,
+ html body .issue-close,
+ html body .catalog-add-button,
+ html body .catalog-editor-header button,
+ html body .catalog-zone>button,
+ html body .course-recovery-head button,
+ html body .patient-register-table .reg-menu-button,
+ html body #patient-card-dialog :is(.patient-card-close,.patient-card-edit-icon),
+ html body #discharge-text-dialog :is(.discharge-text-copy-button,.discharge-text-week-nav button){
+  border-radius:var(--luch-button-radius);
+ }
+ /* Keep list-like menu actions legible instead of turning every option
+    into a floating pill. No changes to their size, behavior or placement. */
+ html body :is(.calendar-cell-context-menu,.patient-context-menu,.theme-menu,.patient-card-overflow-menu) button{
+  border-radius:12px;
+ }
+}
