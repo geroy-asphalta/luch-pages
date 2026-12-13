@@ -2829,19 +2829,22 @@ html[data-theme="dark"] #patient-card-dialog .course-type-hlt{color:#eadbff;back
    focus behavior and validation. No transforms, blur or clinical changes. */
 @media(min-width:701px){
  #patient-card-dialog .course-card.is-course-editing{
-  --inline-matte:#edf2f3;
-  --inline-divider:#d5e0e2;
-  --inline-field:#eaf0f2;
+  --inline-matte:rgba(116,151,164,.055);
+  --inline-divider:rgba(101,133,145,.13);
+  --inline-field:rgba(116,151,164,.075);
+  --inline-sheen:rgba(255,255,255,.52);
   border-color:var(--glass-stroke);
  }
  html[data-theme="dark"] #patient-card-dialog .course-card.is-course-editing{
-  --inline-matte:#2c3b42;
-  --inline-divider:#41535b;
-  --inline-field:#304148;
+  --inline-matte:rgba(190,218,226,.045);
+  --inline-divider:rgba(190,218,226,.13);
+  --inline-field:rgba(190,218,226,.065);
+  --inline-sheen:rgba(216,239,244,.045);
  }
  #patient-card-dialog .course-card .inline-course-heading :is(input:not([type="checkbox"]),select),
  #patient-card-dialog .course-card .inline-course-heading .course-compact-segments{
-  background:var(--inline-field);border-color:transparent;box-shadow:none;
+  background:linear-gradient(155deg,var(--inline-sheen),transparent 82%),var(--inline-field);
+  border-color:transparent;box-shadow:inset 0 1px 0 var(--inline-sheen);
  }
  #patient-card-dialog .inline-course-form .inline-course-facts{
   position:relative;isolation:isolate;
@@ -2851,7 +2854,8 @@ html[data-theme="dark"] #patient-card-dialog .course-type-hlt{color:#eadbff;back
     fields. It is decorative; it cannot intercept clicks or keyboard focus. */
  #patient-card-dialog .inline-course-form .inline-course-facts::before{
   content:"";position:absolute;grid-column:1/-1;grid-row:2/4;inset:0;
-  background:var(--inline-matte);border-radius:13px;
+  background:linear-gradient(155deg,var(--inline-sheen),transparent 88%),var(--inline-matte);
+  border-radius:13px;box-shadow:inset 0 1px 0 var(--inline-sheen);
   pointer-events:none;z-index:0;
  }
  #patient-card-dialog .inline-course-form .inline-course-facts>.inline-course-tile{
@@ -2903,13 +2907,13 @@ html[data-theme="dark"] #patient-card-dialog .course-type-hlt{color:#eadbff;back
   background:transparent;border:0;box-shadow:none;border-radius:0;padding:0!important;
   gap:4px;
  }
- #patient-card-dialog .inline-course-form .inline-course-chemo .hlt-auto-note:not(.hidden){
-  border:0;background:transparent;box-shadow:none;padding:2px 4px;
-  color:var(--clinical-subtle);font-size:11px;line-height:1.4;
+ /* Hide routine explanations only in the desktop inline editor. Keep the
+    date field for C50, the existing count tooltip, and all save-time warnings. */
+ #patient-card-dialog .inline-course-form .inline-course-chemo #chemo-fields>:is(.hlt-auto-note,.patient-hlt-note){
+  display:none!important;
  }
- #patient-card-dialog .inline-course-form .inline-course-chemo .patient-hlt-note{
-  border:0;box-shadow:none;border-radius:7px;padding:5px 8px;
-  font-size:11px;line-height:1.4;
+ #patient-card-dialog .inline-course-form .inline-course-chemo:not(:has(#chemo-fields:not(.hidden)>#chemo-manual-date:not(.hidden))){
+  display:none;
  }
  #patient-card-dialog .inline-course-form .inline-course-notes summary{
   border-color:transparent;background:transparent;padding:3px 4px;
