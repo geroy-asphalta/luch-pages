@@ -2823,3 +2823,100 @@ html[data-theme="dark"] #patient-card-dialog .course-type-hlt{color:#eadbff;back
  #patient-card-dialog .inline-course-form{animation:inline-course-appear 160ms ease-out both}
  @keyframes inline-course-appear{from{opacity:.7}to{opacity:1}}
 }
+
+/* Desktop course card: quiet matte panel instead of fields nested in boxes.
+   The existing seven tiles and named form controls keep their exact positions,
+   focus behavior and validation. No transforms, blur or clinical changes. */
+@media(min-width:701px){
+ #patient-card-dialog .course-card.is-course-editing{
+  --inline-matte:#edf2f3;
+  --inline-divider:#d5e0e2;
+  --inline-field:#eaf0f2;
+  border-color:var(--glass-stroke);
+ }
+ html[data-theme="dark"] #patient-card-dialog .course-card.is-course-editing{
+  --inline-matte:#2c3b42;
+  --inline-divider:#41535b;
+  --inline-field:#304148;
+ }
+ #patient-card-dialog .course-card .inline-course-heading :is(input:not([type="checkbox"]),select),
+ #patient-card-dialog .course-card .inline-course-heading .course-compact-segments{
+  background:var(--inline-field);border-color:transparent;box-shadow:none;
+ }
+ #patient-card-dialog .inline-course-form .inline-course-facts{
+  position:relative;isolation:isolate;
+  grid-template-rows:auto auto auto;gap:0;
+ }
+ /* An absolute grid-positioned surface spans exactly the two rows of three
+    fields. It is decorative; it cannot intercept clicks or keyboard focus. */
+ #patient-card-dialog .inline-course-form .inline-course-facts::before{
+  content:"";position:absolute;grid-column:1/-1;grid-row:2/4;inset:0;
+  background:var(--inline-matte);border-radius:13px;
+  pointer-events:none;z-index:0;
+ }
+ #patient-card-dialog .inline-course-form .inline-course-facts>.inline-course-tile{
+  position:relative;z-index:1;align-self:stretch;
+  background:transparent;border:0;border-radius:0;box-shadow:none;
+  padding:10px 9px 7px;gap:3px;
+  justify-content:flex-start;
+ }
+ #patient-card-dialog .inline-course-form .inline-course-facts>.course-fact-diagnosis{
+  margin:0 0 10px;padding:3px 4px 9px;
+  border-bottom:1px solid var(--inline-divider);
+  align-items:stretch;
+ }
+ #patient-card-dialog .inline-course-form .inline-course-facts>:nth-child(n+2):nth-child(-n+4)::before{
+  content:"";position:absolute;bottom:0;left:8px;right:8px;
+  height:1px;background:var(--inline-divider);pointer-events:none;
+ }
+ #patient-card-dialog .inline-course-form .inline-course-facts>:is(:nth-child(2),:nth-child(3),:nth-child(5),:nth-child(6))::after{
+  content:"";position:absolute;top:11px;bottom:11px;right:0;
+  width:1px;background:var(--inline-divider);pointer-events:none;
+ }
+ #patient-card-dialog .inline-course-form .inline-course-facts .inline-course-tile> :is(input,select){
+  border:1px solid transparent;box-shadow:none;background:transparent;
+  margin-top:auto;min-height:36px;border-radius:8px;
+  padding:4px 6px;font-size:14px;font-weight:550;
+ }
+ #patient-card-dialog .inline-course-form .inline-course-facts .course-dose-tile>input{
+  font-size:21px;font-weight:650;font-variant-numeric:tabular-nums;
+ }
+ #patient-card-dialog .inline-course-form .inline-course-facts .course-icd-trigger{
+  border:1px solid transparent;background:transparent;box-shadow:none;
+  padding:4px 22px 4px 4px;border-radius:8px;min-height:42px;
+ }
+ #patient-card-dialog .inline-course-form .inline-course-facts .course-compact-value{
+  color:var(--clinical-ink);font-weight:550;
+ }
+ @media(hover:hover) and (pointer:fine){
+  #patient-card-dialog .inline-course-form .inline-course-facts .inline-course-tile> :is(input,select,.course-icd-trigger):hover:not(:disabled),
+  #patient-card-dialog .course-card .inline-course-heading :is(input,select):hover:not(:disabled){
+   background:var(--glass-control-hover);border-color:var(--glass-stroke);
+  }
+ }
+ #patient-card-dialog .inline-course-form .inline-course-facts .inline-course-tile> :is(input,select,.course-icd-trigger):focus-visible,
+ #patient-card-dialog .course-card .inline-course-heading :is(input,select):focus-visible{
+  background:var(--glass-floating);border-color:var(--glass-focus);
+  outline:2px solid var(--glass-focus);outline-offset:1px;
+ }
+ #patient-card-dialog .inline-course-form .inline-course-chemo #chemo-fields.course-compact-hlt:not(.hidden){
+  background:transparent;border:0;box-shadow:none;border-radius:0;padding:0!important;
+  gap:4px;
+ }
+ #patient-card-dialog .inline-course-form .inline-course-chemo .hlt-auto-note:not(.hidden){
+  border:0;background:transparent;box-shadow:none;padding:2px 4px;
+  color:var(--clinical-subtle);font-size:11px;line-height:1.4;
+ }
+ #patient-card-dialog .inline-course-form .inline-course-chemo .patient-hlt-note{
+  border:0;box-shadow:none;border-radius:7px;padding:5px 8px;
+  font-size:11px;line-height:1.4;
+ }
+ #patient-card-dialog .inline-course-form .inline-course-notes summary{
+  border-color:transparent;background:transparent;padding:3px 4px;
+ }
+}
+@media(min-width:701px) and (forced-colors:active){
+ #patient-card-dialog .inline-course-form .inline-course-facts .inline-course-tile> :is(input,select,.course-icd-trigger){
+  border-color:ButtonText;
+ }
+}
