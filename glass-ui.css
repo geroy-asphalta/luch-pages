@@ -92,6 +92,24 @@ dialog.patient-create-island::backdrop{
  min-height:38px;border-radius:12px;padding:8px 14px;
  font-size:12px;font-weight:750
 }
+/* Desktop pilot: one consistent geometry for the three person-step actions. */
+@media(min-width:701px){
+ .patient-create-island .patient-create-person-step .patient-create-form-actions{
+  align-items:stretch;gap:8px
+ }
+ .patient-create-island .patient-create-person-step .patient-create-form-actions>button{
+  box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+  flex:0 0 auto;height:42px;min-height:42px;min-width:80px;
+  padding:0 16px;border:1px solid var(--glass-stroke);border-radius:999px;
+  font-size:12px;font-weight:650;line-height:1.2;white-space:nowrap;
+ }
+ .patient-create-island .patient-create-person-step .patient-create-form-actions>button.primary{
+  border-color:#347c99
+ }
+ html[data-theme="dark"] .patient-create-island .patient-create-person-step .patient-create-form-actions>button.primary{
+  border-color:var(--glass-stroke)
+ }
+}
 .patient-create-island .patient-create-next{
  background:#338578!important;border-color:#338578!important;color:#fff!important
 }
