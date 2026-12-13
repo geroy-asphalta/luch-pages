@@ -2713,3 +2713,22 @@ html[data-theme="dark"] #patient-card-dialog .course-type-hlt{color:#eadbff;back
   border-radius:12px;
  }
 }
+
+/* Desktop card editor shares the creation wizard's actual form composition.
+   The host is inline rather than a second patient modal; keep edit-only data. */
+@media(min-width:701px){
+ #patient-editor.compact-course-editor{max-width:580px;width:100%;margin-inline:auto;padding-top:12px}
+ #patient-editor.compact-course-editor>h3{font-size:16px;font-weight:650;margin-bottom:12px;overflow-wrap:anywhere}
+ #patient-editor.compact-course-editor .compact-course-form{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:4px 0 0;background:transparent;border:0}
+ #patient-editor.compact-course-editor .compact-course-form .course-compact-identity{grid-template-columns:minmax(0,136px) minmax(0,154px);align-items:end}
+ #patient-editor.compact-course-editor .course-compact-hlt:not(.hidden){grid-column:1/-1;align-items:end}
+ #patient-editor.compact-course-editor .course-compact-hlt #chemo-reanchor-wrap:not(.hidden){flex:1 1 100%;display:flex;flex-direction:row;align-items:center;gap:6px;min-height:22px}
+ #patient-editor.compact-course-editor .course-compact-hlt #chemo-reanchor-wrap input{width:15px;height:15px;flex:none}
+ #patient-editor.compact-course-editor .compact-course-form .course-compact-hlt>.hlt-auto-note:not(.hidden),
+ #patient-editor.compact-course-editor .compact-course-form .course-compact-hlt>.patient-hlt-note{display:block!important;flex:1 1 100%;font-size:11px;line-height:1.4;padding:6px 8px}
+ #patient-editor.compact-course-editor .compact-course-form .course-ctv-rename-note{font-size:11px;line-height:1.4}
+ #patient-editor.compact-course-editor .course-ctv-save.hidden{display:none!important}
+ #patient-editor.compact-course-editor .compact-course-form textarea{min-height:54px}
+ #patient-editor.compact-course-editor .patient-form-actions{position:static;background:transparent;padding:6px 0 0}
+ #patient-editor.compact-course-editor .patient-form-actions>button{height:42px;min-height:42px;min-width:80px;padding:0 16px;border-radius:999px;font-size:12px;font-weight:650}
+}

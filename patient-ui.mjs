@@ -152,7 +152,7 @@ function wireChemo(form,course,getState){
    manual.classList.toggle('hidden',!hlt||!breast);
    automatic.classList.toggle('hidden',!hlt||breast);
    count.required=hlt;
-   const single=compact&&hlt&&breast;
+   const single=compact&&hlt&&breast&&!form.classList.contains('compact-course-editor-form');
    if(compact){
      if(single&&!compactSingle)otherCount=count.value;
      if(!single&&compactSingle)count.value=otherCount;
@@ -162,7 +162,7 @@ function wireChemo(form,course,getState){
    }
    manualDate.required=hlt&&breast;
    reanchor.classList.toggle('hidden',!hlt||breast||!course?.chemo?.firstDate);
-   if(!compact&&hlt&&breast&&!count.value&&!countAutomaticallySet){
+   if((!compact||form.classList.contains('compact-course-editor-form'))&&hlt&&breast&&!count.value&&!countAutomaticallySet){
      // Breast courses may have a single administration; operator can choose more.
      count.value='1';countAutomaticallySet=true;
    }
@@ -298,7 +298,18 @@ function renderCtvOptions(form,group='',state=null){
    (manual&&group?'<option value="'+MANUAL_CTV+'">Ввести вручную…</option>':'');
  select.disabled=manual?!group:!matching.length;
  const current=form.elements.ctv.value;
- select.value=manual&&group&&form.dataset.ctvManual==='true'?MANUAL_CTV:matching.some(x=>x.name===current)?current:'';
+ const editing=form.classList?.contains('compact-course-editor-form')===true;
+ const unmatched=Boolean(editing&&current&&!matching.some(x=>x.name===current));
+ if(unmatched){
+   const option=form.ownerDocument.createElement('option');
+   option.value=current;option.textContent=current+' · сохранённая схема';select.append(option);
+   select.disabled=false;
+ }
+ select.value=manual&&group&&form.dataset.ctvManual==='true'?MANUAL_CTV:matching.some(x=>x.name===current)||unmatched?current:'';
+ if(editing&&form.dataset.ctvManual!=='true'){
+   const box=form.querySelector('.course-ctv-manual');
+   if(box){box.hidden=!unmatched;box.classList.toggle('hidden',!unmatched);}
+ }
  return matching;
 }
 export function wireCtv(form,{existing=false,getState=()=>null}={}){
@@ -315,7 +326,7 @@ export function wireCtv(form,{existing=false,getState=()=>null}={}){
    form.dataset.ctvManual=String(active);
    manualBox.hidden=!active;manualBox.classList.toggle('hidden',!active);
    ctvField.required=active;
-   saveTemplate.disabled=!active;
+   saveTemplate.disabled=!active||form.classList.contains('compact-course-editor-form');
    if(!active)saveTemplate.checked=false;
    if(calcNote)calcNote.textContent='';
    if(!active){rodField.setCustomValidity('');sodField.setCustomValidity('');}
@@ -387,10 +398,13 @@ export function wireCtv(form,{existing=false,getState=()=>null}={}){
  });
  select.onchange=()=>{
    if(manualBox&&select.value===MANUAL_CTV){
-    if(!manualEnabled()){ctvField.value='';rodField.value='';sodField.value='';basis='rod';manualTouched=true;}
+    if(!manualEnabled()){
+     if(!form.classList.contains('compact-course-editor-form')){ctvField.value='';rodField.value='';sodField.value='';}
+     basis='rod';manualTouched=true;
+    }
     showManual(true);showSuggestion(false);ctvField.focus();return;
    }
-   if(manualEnabled()){showManual(false);ctvField.value='';rodField.value='';sodField.value='';}
+   if(manualEnabled()){showManual(false);if(!form.classList.contains('compact-course-editor-form')){ctvField.value='';rodField.value='';sodField.value='';}}
    if(!select.value){showSuggestion(false);return;}
    showManual(false);
    ctvField.value=select.value;
@@ -414,11 +428,13 @@ export function wireCtv(form,{existing=false,getState=()=>null}={}){
 }
 
 export function createPatientUI({getState,commitState,renderApp,notice,onDischargeRequest=()=>{},onOpenCard=()=>{},getSort=()=> 'order',onSortChange=()=>{},onPersonCreated=()=>{}}){
- let selectedId=null,editor=null,pending=null,search='',statusFilter='all',createIsland=null,createIslandLoading=null;
+ let selectedId=null,editor=null,pending=null,search='',statusFilter='all',createIsland=null,createIslandLoading=null,compactEditorCleanup=null;
  const expandedChemoCourses=new Set();
  const people=()=>getState().people||[];
  const selected=()=>people().find(p=>p.id===selectedId);
  function closeEditor(){
+   compactEditorCleanup?.();compactEditorCleanup=null;
+   el('patient-editor').classList.remove('patient-create-island','compact-course-editor');
    editor=null;pending=null;
    el('patient-editor').innerHTML='';el('patient-editor').classList.add('hidden');
    el('patient-preview').innerHTML='';el('patient-preview').classList.add('hidden');
@@ -559,13 +575,13 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
     '<label class="full">Примечание<textarea name="notes" maxlength="500" rows="2">'+esc(p.notes||'')+'</textarea></label>'+
     '</div></form>';
  }
- function courseForm(c,person,{wizard=false}={}){
-   const d=c||{courseName:'Курс '+(coursesFor(getState(),person.id).length+1),diagnosis:'',ctv:'',machine:'Halcyon-kV',start:'',total:wizard?'':20,dose:null,sod:null,displayDose:false,treatmentType:'ЛТ',status:'planned',notes:''};
+ function courseForm(c,person,{wizard=false,compact=false}={}){
+   const d=c||{courseName:'Курс '+(coursesFor(getState(),person.id).length+1),diagnosis:'',ctv:'',machine:'Halcyon-kV',start:'',total:wizard||compact?'':20,dose:null,sod:null,displayDose:false,treatmentType:'ЛТ',status:'planned',notes:''};
    const dose=fieldText(d,'rod');
    const sod=fieldText(d,'sod');
    const currentName=c?currentCtvName(getState(),c):'';
    const renamedNote=c&&currentName!==d.ctv?
-    '<small class="muted wide">В справочнике это CTV теперь называется «'+esc(currentName)+'». В курсе хранится прежнее название; его изменение требует отдельного подтверждения, а дозы не меняются автоматически.</small>':'';
+    '<small class="muted wide course-ctv-rename-note">В справочнике это CTV теперь называется «'+esc(currentName)+'». В курсе хранится прежнее название; его изменение требует отдельного подтверждения, а дозы не меняются автоматически.</small>':'';
    return '<h3>'+(c?'Редактирование курса':'Новый курс')+' · <span data-create-person-name>'+esc(person.name)+'</span></h3><form id="'+(wizard?'patient-create-course-form':'patient-course-form')+'" class="patient-form">'+
     '<label>Название курса / этапа <input name="courseName" value="'+esc(d.courseName)+'" maxlength="80" required></label>'+
     '<label>Тип лечения <select name="treatmentType">'+opts(TREATMENT_TYPES.map(x=>[x,x]),d.treatmentType)+'</select></label>'+
@@ -576,8 +592,8 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
     '<div id="ctv-dose-suggestion" class="ctv-dose-suggestion wide" aria-live="polite"></div>'+
     '<label>Аппарат <select name="machine" required>'+(d.machine?'':'<option value="" selected disabled>Выбери аппарат</option>')+opts(MACHINES.map(x=>[x,x]),d.machine)+'</select></label>'+
     '<label>Начало ЛТ (можно оставить пустым) <input name="start" type="date" value="'+esc(d.start||'')+'"></label>'+
-    '<label>РОД, Гр <input name="dose" type="text" inputmode="decimal" maxlength="36" value="'+esc(dose)+'"'+(wizard?'':' placeholder="2,67 / 3,2"')+'></label>'+
-    '<label>СОД, Гр <input name="sod" type="text" inputmode="decimal" maxlength="36" value="'+esc(sod)+'"'+(wizard?'':' placeholder="40,05 / 48"')+'></label>'+
+    '<label>РОД, Гр <input name="dose" type="text" inputmode="decimal" maxlength="36" value="'+esc(dose)+'"'+(wizard||compact?'':' placeholder="2,67 / 3,2"')+'></label>'+
+    '<label>СОД, Гр <input name="sod" type="text" inputmode="decimal" maxlength="36" value="'+esc(sod)+'"'+(wizard||compact?'':' placeholder="40,05 / 48"')+'></label>'+
     '<label>Количество фракций <input name="total" type="number" min="1" max="100" value="'+esc(d.total)+'" required></label>'+
     '<label class="patient-tt"><input name="displayDose" type="checkbox" '+(d.displayDose?'checked':'')+'> Показывать накопленную дозу вместо номера фракции</label>'+
     '<label'+(wizard?' hidden class="hidden"':'')+'>Статус <select name="status">'+opts(Object.entries(COURSE_STATUSES).filter(([key])=>key!=='early_completed'),d.status)+'</select></label>'+
@@ -594,7 +610,7 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
      '<div class="patient-form-actions wide"><button type="submit" class="primary">Сохранить</button><button type="button" id="patient-edit-cancel">Закрыть</button></div>')+
     '</form>';
  }
- function edit(kind,courseId=null){
+ async function edit(kind,courseId=null){
    const creating=kind==='person-create',s=getState(),p=creating?null:selected();
    if(!creating&&!p){notice('Сначала выбери пациента.');return;}
    const wasPersonEditing=editor?.kind==='person-edit';
@@ -615,8 +631,26 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
      el('patient-detail').scrollIntoView?.({block:'nearest',behavior:'smooth'});
      return;
    }
-   const html=creating?personForm(null):courseForm(course,p);
+   // Load the same optional compact course component as patient creation.
+   // Keep the legacy mobile editor and a working fallback if loading fails.
+   const ticket=editor;
+   let compose=null;
+   if(kind.startsWith('course')&&globalThis.matchMedia?.('(min-width:701px)').matches){
+     try{compose=(await import('./patient-create-island.mjs?v=13')).setupCompactCourse;}
+     catch(error){console.warn('Compact course editor unavailable',error);}
+     if(editor!==ticket)return;
+   }
+   const html=creating?personForm(null):courseForm(course,p,{compact:Boolean(compose)});
    el('patient-editor').innerHTML=html;
+   if(compose){
+     try{
+       compactEditorCleanup=compose(el('patient-course-form'),{editing:true});
+       el('patient-editor').classList.add('patient-create-island','compact-course-editor');
+     }catch(error){
+       console.warn('Compact course composition failed; using original editor',error);
+       el('patient-editor').innerHTML=courseForm(course,p);
+     }
+   }
    el('patient-editor').classList.remove('hidden');
    el('patient-edit-cancel').onclick=closeEditor;
    if(kind.startsWith('person')){const form=el('patient-person-form');wirePatientFields(form);form.onsubmit=submitPerson;form.elements.name?.focus?.();}
@@ -844,7 +878,7 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
    // Deliberately lazy: a visual effect must not become a mandatory module
    // in the application's startup dependency graph.
    if(createIslandLoading)return createIslandLoading;
-   createIslandLoading=import('./patient-create-island.mjs?v=12').then(({createPatientCreationIsland})=>{
+   createIslandLoading=import('./patient-create-island.mjs?v=13').then(({createPatientCreationIsland})=>{
      createIsland=createPatientCreationIsland({
        dialog,getState,notice,
        personMarkup:()=>personForm(null,{wizard:true}),

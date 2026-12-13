@@ -136,14 +136,14 @@ function setupFloatingDiagnosis(form,legacy,make){
 
 // UI-only composition: move existing controls, never clone named fields.
 // Clinical wiring and FormData still operate on exactly the original nodes.
-export function setupCompactCourse(form){
+export function setupCompactCourse(form,{editing=false}={}){
  const doc=form.ownerDocument;
  const label=name=>form.elements[name]?.closest('label');
  const course=label('courseName'),treatment=label('treatmentType'),diagnosis=form.querySelector('.icd-field');
  const scheme=label('ctv'),boost=form.querySelector('#ctv-boost-wrap'),suggestion=form.querySelector('#ctv-dose-suggestion');
  const machine=label('machine'),start=label('start'),total=label('total'),rod=label('dose'),sod=label('sod');
  const status=label('status'),displayDose=label('displayDose'),chemo=form.querySelector('#chemo-fields');
- const notes=label('notes'),warning=form.querySelector('.patient-hlt-note'),actions=form.querySelector('.patient-create-form-actions');
+ const notes=label('notes'),warning=form.querySelector('.patient-hlt-note'),actions=form.querySelector('.patient-form-actions');
  if(![course,treatment,diagnosis,scheme,boost,suggestion,machine,start,total,rod,sod,status,displayDose,chemo,notes,warning,actions].every(Boolean))return ()=>{};
  const make=(tag,cls,text='')=>{
   const node=doc.createElement(tag);node.className=cls;if(text)node.textContent=text;return node;
@@ -185,6 +185,7 @@ export function setupCompactCourse(form){
  const saveTemplate=make('input','');saveTemplate.type='checkbox';saveTemplate.name='saveCtvTemplate';saveTemplate.disabled=true;
  saveLabel.append(saveTemplate,doc.createTextNode(' Сохранить схему в справочник CTV'));
  const manual=group('course-ctv-manual hidden',manualLabel,saveLabel);manual.hidden=true;
+ if(editing){saveLabel.hidden=true;saveLabel.classList.add('hidden');}
  const calcNote=make('div','course-ctv-calculation-note');calcNote.setAttribute('aria-live','polite');
  // Keep the original clinical validation output, but show only actionable warnings.
  suggestion.classList.add('course-compact-warning','hidden');
@@ -208,12 +209,20 @@ export function setupCompactCourse(form){
  chemo.append(warning);
  const identity=group('course-compact-identity wide',course,segmented,chemo);
  const schedule=group('course-compact-schedule wide',machine,start);
- status.hidden=true;status.classList.add('hidden');
- form.elements.status.value='planned';
- // Keep the original named value in the form for compatibility, but do not
- // expose a redundant course-notes editor in the new-patient wizard.
- notes.hidden=true;notes.classList.add('hidden');
+ if(!editing){
+  status.hidden=true;status.classList.add('hidden');
+  form.elements.status.value='planned';
+  // Only the new-patient wizard hides these fields.
+  notes.hidden=true;notes.classList.add('hidden');
+ }else{
+  form.classList.add('compact-course-editor-form');
+  status.classList.add('wide');
+  notes.classList.add('wide');
+  const cancel=actions.querySelector('#patient-edit-cancel');
+  if(cancel){cancel.textContent='Отмена';actions.prepend(cancel);}
+ }
  form.append(identity,clinical,schedule,status,notes,actions);
+ if(editing){const renamed=form.querySelector('.course-ctv-rename-note');if(renamed)clinical.insertBefore(renamed,manual);}
  treatment.remove();
  form.classList.add('compact-course-form');
  const update=()=>{
