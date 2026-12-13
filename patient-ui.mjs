@@ -560,7 +560,7 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
     '</div></form>';
  }
  function courseForm(c,person,{wizard=false}={}){
-   const d=c||{courseName:'Курс '+(coursesFor(getState(),person.id).length+1),diagnosis:'',ctv:'',machine:'Halcyon-kV',start:'',total:20,dose:null,sod:null,displayDose:false,treatmentType:'ЛТ',status:'planned',notes:''};
+   const d=c||{courseName:'Курс '+(coursesFor(getState(),person.id).length+1),diagnosis:'',ctv:'',machine:'Halcyon-kV',start:'',total:wizard?'':20,dose:null,sod:null,displayDose:false,treatmentType:'ЛТ',status:'planned',notes:''};
    const dose=fieldText(d,'rod');
    const sod=fieldText(d,'sod');
    const currentName=c?currentCtvName(getState(),c):'';
@@ -576,8 +576,8 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
     '<div id="ctv-dose-suggestion" class="ctv-dose-suggestion wide" aria-live="polite"></div>'+
     '<label>Аппарат <select name="machine" required>'+(d.machine?'':'<option value="" selected disabled>Выбери аппарат</option>')+opts(MACHINES.map(x=>[x,x]),d.machine)+'</select></label>'+
     '<label>Начало ЛТ (можно оставить пустым) <input name="start" type="date" value="'+esc(d.start||'')+'"></label>'+
-    '<label>РОД, Гр <input name="dose" type="text" inputmode="decimal" maxlength="36" value="'+esc(dose)+'" placeholder="2,67 / 3,2"></label>'+
-    '<label>СОД, Гр <input name="sod" type="text" inputmode="decimal" maxlength="36" value="'+esc(sod)+'" placeholder="40,05 / 48"></label>'+
+    '<label>РОД, Гр <input name="dose" type="text" inputmode="decimal" maxlength="36" value="'+esc(dose)+'"'+(wizard?'':' placeholder="2,67 / 3,2"')+'></label>'+
+    '<label>СОД, Гр <input name="sod" type="text" inputmode="decimal" maxlength="36" value="'+esc(sod)+'"'+(wizard?'':' placeholder="40,05 / 48"')+'></label>'+
     '<label>Количество фракций <input name="total" type="number" min="1" max="100" value="'+esc(d.total)+'" required></label>'+
     '<label class="patient-tt"><input name="displayDose" type="checkbox" '+(d.displayDose?'checked':'')+'> Показывать накопленную дозу вместо номера фракции</label>'+
     '<label'+(wizard?' hidden class="hidden"':'')+'>Статус <select name="status">'+opts(Object.entries(COURSE_STATUSES).filter(([key])=>key!=='early_completed'),d.status)+'</select></label>'+

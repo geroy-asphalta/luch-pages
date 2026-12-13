@@ -2640,3 +2640,14 @@ html[data-theme="dark"] #patient-card-dialog .course-type-hlt{color:#eadbff;back
  .patient-create-island .patient-create-course-step .patient-create-form-actions>button.primary{border-color:#347c99}
  html[data-theme="dark"] .patient-create-island .patient-create-course-step .patient-create-form-actions>button.primary{border-color:var(--glass-stroke)}
 }
+
+/* Desktop creation wizard: compact cumulative-dose checkbox, keep native keyboard behavior. */
+@media(min-width:701px){
+ .patient-create-island .compact-course-form .course-compact-dose-row{gap:5px}
+ .patient-create-island .compact-course-form .course-compact-dose-options label.course-compact-dose-display:not(.hidden){
+  gap:6px;min-height:22px;font-size:12px;line-height:1.3;
+ }
+ .patient-create-island .compact-course-form .course-compact-dose-display input[type=checkbox]{
+  box-sizing:border-box;flex:0 0 15px;width:15px;height:15px;min-width:15px;min-height:15px;margin:0;
+ }
+}
