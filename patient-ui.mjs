@@ -145,6 +145,7 @@ function wireChemo(form,course,getState){
  const automatic=form.querySelector('#chemo-auto-note'),reanchor=form.querySelector('#chemo-reanchor-wrap');
  let countAutomaticallySet=false,compactSingle=false,otherCount='';
  const compact=block.classList.contains('course-compact-hlt');
+ const inline=form.classList.contains('inline-course-form');
  const update=()=>{
    const hlt=treatment.value==='ХЛТ';
    const breast=isBreastDiagnosis(form.elements.diagnosis.value);
@@ -157,11 +158,12 @@ function wireChemo(form,course,getState){
      if(single&&!compactSingle)otherCount=count.value;
      if(!single&&compactSingle)count.value=otherCount;
      compactSingle=single;
-     count.closest('label').classList.toggle('hidden',single);
+     count.closest('label').classList.toggle('hidden',single||(inline&&!hlt));
      if(single){count.value='1';count.required=false;}
    }
    manualDate.required=hlt&&breast;
-   reanchor.classList.toggle('hidden',!hlt||breast||!course?.chemo?.firstDate);
+   reanchor.classList.toggle('hidden',inline||!hlt||breast||!course?.chemo?.firstDate);
+   if(inline){form.elements.chemoReanchor.checked=false;form.elements.chemoReanchor.disabled=true;}
    if((!compact||form.classList.contains('compact-course-editor-form'))&&hlt&&breast&&!count.value&&!countAutomaticallySet){
      // Breast courses may have a single administration; operator can choose more.
      count.value='1';countAutomaticallySet=true;
@@ -172,7 +174,7 @@ function wireChemo(form,course,getState){
      const proposal=firstRadiationFraction(p,getState());
      const existing=course?.chemo?.mode==='first-fraction'&&course?.chemo?.firstDate&&!form.elements.chemoReanchor.checked?course.chemo.firstDate:null;
      automatic.innerHTML=existing?
-       '<p>Первое ХТ закреплено на '+esc(datestr(existing))+'. Переносы ЛТ не изменят его автоматически. Для новой привязки отметь поле ниже.</p>':
+       '<p>Первое ХТ закреплено на '+esc(datestr(existing))+'. Переносы ЛТ не изменят его автоматически.'+(inline?'':' Для новой привязки отметь поле ниже.')+'</p>':
        proposal?'<p>Первое ХТ: <b>'+esc(datestr(proposal))+'</b> (первая плановая фракция ЛТ). Следующие — через 7 календарных дней.</p>':
        '<p>Пока не указана дата начала ЛТ или нет доступного первого сеанса, расписание ХТ будет ожидать дату.</p>';
    }
@@ -638,7 +640,7 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
    let compose=null,placeInline=null;
    if(kind.startsWith('course')&&globalThis.matchMedia?.('(min-width:701px)').matches){
      try{
-       const component=await import('./patient-create-island.mjs?v=14');
+       const component=await import('./patient-create-island.mjs?v=15');
        compose=component.setupCompactCourse;placeInline=component.placeCompactCourseInCard;
      }
      catch(error){console.warn('Compact course editor unavailable',error);}
@@ -894,7 +896,7 @@ export function createPatientUI({getState,commitState,renderApp,notice,onDischar
    // Deliberately lazy: a visual effect must not become a mandatory module
    // in the application's startup dependency graph.
    if(createIslandLoading)return createIslandLoading;
-   createIslandLoading=import('./patient-create-island.mjs?v=14').then(({createPatientCreationIsland})=>{
+   createIslandLoading=import('./patient-create-island.mjs?v=15').then(({createPatientCreationIsland})=>{
      createIsland=createPatientCreationIsland({
        dialog,getState,notice,
        personMarkup:()=>personForm(null,{wizard:true}),

@@ -2740,21 +2740,40 @@ html[data-theme="dark"] #patient-card-dialog .course-type-hlt{color:#eadbff;back
   display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:0;
   background:transparent;border:0;min-width:0;margin:0
  }
- #patient-card-dialog .inline-course-heading{
-  display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,140px) minmax(0,170px);
+ #patient-card-dialog .course-card .inline-course-heading{
+  display:grid;grid-template-columns:minmax(0,100px) minmax(0,140px) minmax(0,104px) minmax(0,1fr);
   align-items:end;gap:8px;margin:0
  }
- #patient-card-dialog .inline-course-heading>label{min-width:0}
- #patient-card-dialog .inline-course-heading .course-compact-name{max-width:none}
- #patient-card-dialog .inline-course-heading .course-compact-treatment{width:100%}
- #patient-card-dialog .inline-course-heading .course-compact-segments{height:39px}
+ #patient-card-dialog .course-card .inline-course-heading:has(.inline-course-chemo-count.hidden){
+  grid-template-columns:minmax(0,100px) minmax(0,140px) minmax(0,1fr)
+ }
+ #patient-card-dialog .course-card .inline-course-heading>label{min-width:0;grid-column:auto}
+ #patient-card-dialog .course-card .inline-course-heading .course-compact-name{max-width:none}
+ #patient-card-dialog .course-card .inline-course-heading .course-compact-treatment{width:100%;min-width:0;justify-self:stretch}
+ #patient-card-dialog .course-card .inline-course-heading .course-compact-segments{height:39px}
+ #patient-card-dialog .course-card .inline-course-heading .inline-course-chemo-count.hidden{display:none!important}
+ #patient-card-dialog .course-card .inline-course-heading .inline-course-status{max-width:220px}
+ #patient-card-dialog .course-card .inline-course-heading :is(input,select){height:39px;min-height:39px;padding-inline:8px}
+ #patient-card-dialog .inline-course-form :is(label,.course-compact-label,.course-compact-caption){
+  color:var(--clinical-subtle);font-size:12px;font-weight:600;line-height:1.35;opacity:1
+ }
+ #patient-card-dialog .inline-course-form :is(input:not([type="checkbox"]),select,textarea,.course-compact-value){
+  color:var(--clinical-ink);font-size:14px;font-weight:500;line-height:1.4;opacity:1
+ }
+ #patient-card-dialog .inline-course-form .course-compact-segment{font-size:13px;font-weight:600}
+ #patient-card-dialog .inline-course-form .course-compact-dose-options label{
+  color:var(--clinical-ink);font-weight:500
+ }
  #patient-card-dialog .inline-course-form .inline-course-facts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0}
  #patient-card-dialog .inline-course-facts>.inline-course-tile{
   display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;min-width:0;
   border:1px solid var(--glass-stroke);border-radius:13px;
   background:var(--glass-control);padding:10px 8px;text-align:center;
  }
- #patient-card-dialog .inline-course-facts>.course-dose-tile{grid-column:span 2}
+ #patient-card-dialog .inline-course-form .inline-course-facts>.course-fact-diagnosis{grid-column:1/-1}
+ #patient-card-dialog .inline-course-form .inline-course-facts>:is(.course-fact-ctv,.course-fact-machine,.course-fact-period,.course-dose-tile){
+  grid-column:span 2
+ }
  #patient-card-dialog .inline-course-facts .inline-course-tile> :is(input,select){
   width:100%;min-width:0;text-align:center;min-height:36px;font-size:14px;
  }
@@ -2763,9 +2782,17 @@ html[data-theme="dark"] #patient-card-dialog .course-type-hlt{color:#eadbff;back
  }
  #patient-card-dialog .inline-course-facts .course-icd-trigger{
   background:transparent;border:0;box-shadow:none;padding:0 12px 0 0;
-  min-height:51px;text-align:center;
+  min-height:48px;text-align:left;
  }
- #patient-card-dialog .inline-course-facts .course-compact-value{font-size:14px}
+ #patient-card-dialog .inline-course-facts .course-compact-value{font-size:14px;font-weight:600;color:var(--clinical-ink);text-align:left}
+ #patient-card-dialog .inline-course-facts .course-compact-caption{text-align:left}
+ #patient-card-dialog .inline-course-facts .course-fact-diagnosis{align-items:stretch}
+ #patient-card-dialog .inline-course-facts .course-fact-period input{padding-inline:6px}
+ #patient-card-dialog .inline-course-form .inline-course-chemo .course-compact-hlt:not(.hidden){gap:5px;padding:7px!important}
+ #patient-card-dialog .inline-course-form .inline-course-chemo #chemo-reanchor-wrap{display:none!important}
+ #patient-card-dialog .inline-course-form .inline-course-chemo .hlt-auto-note p{margin:0}
+ #patient-card-dialog .inline-course-form .inline-course-chemo .patient-hlt-note{margin:0}
+ #patient-card-dialog .inline-course-form .inline-course-notes summary{color:var(--clinical-ink)}
  #patient-card-dialog .inline-course-form .inline-course-options{display:grid;gap:5px;min-width:0}
  #patient-card-dialog .inline-course-options .course-compact-dose-options{justify-content:flex-start}
  #patient-card-dialog .inline-course-form .course-progress-bars{margin:0;grid-row:auto}

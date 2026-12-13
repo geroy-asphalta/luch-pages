@@ -266,7 +266,11 @@ export function placeCompactCourseInCard(form,card){
  const rename=form.querySelector('.course-ctv-rename-note');
  if(![progress,treatment,diag,scheme,doseOptions,manual,calc,suggestion,chemo,actions].every(Boolean))throw Error('Missing course editor controls');
  const tile=(field,cls)=>{field.classList.add('inline-course-tile',cls);return field;};
- const heading=node('course-heading inline-course-heading wide',label('courseName'),treatment,label('status'));
+ const status=label('status'),count=label('chemoCount');
+ status.classList.remove('wide');status.classList.add('inline-course-status');
+ count.classList.add('inline-course-chemo-count');
+ count.classList.toggle('hidden',form.elements.treatmentType.value!=='ХЛТ');
+ const heading=node('course-heading inline-course-heading wide',label('courseName'),treatment,count,status);
  const facts=node('course-facts course-bento-facts inline-course-facts wide',
   tile(diag,'course-fact-diagnosis'),tile(scheme,'course-fact-ctv'),
   tile(label('machine'),'course-fact-machine'),tile(label('start'),'course-fact-period'),
