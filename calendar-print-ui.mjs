@@ -50,21 +50,28 @@ export function buildPrintCalendar(state,rows,ids,{start,end,monochrome=false,no
  const dates=printDates(start,end),chosen=rows.filter(p=>ids.has(p.personId));
  if(!dates.length||!chosen.length)return '';
  const plans=new Map(chosen.map(p=>[p.id,p.noCourse?new Map():schedule(p,state,end)]));
+ // Keep the date cells legible even with extra contact columns. The
+ // column widths are shared by preview and the physical print document.
+ const daysPerSheet=notes&&phones?10:notes||phones?12:14;
+ const extraCols=(phones?'<col class="print-phone-col">':'')+(notes?'<col class="print-notes-col">':'');
+ const extraHeads=(phones?'<th scope="col">Телефон</th>':'')+(notes?'<th scope="col">Примечание</th>':'');
  const sections=[];
  const dow=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
- for(let i=0;i<dates.length;i+=14){
-  const part=dates.slice(i,i+14);
+ for(let i=0;i<dates.length;i+=daysPerSheet){
+  const part=dates.slice(i,i+daysPerSheet);
   const headers=part.map(d=>'<th class="'+(!isWorkingDay(state,d)?'rest':'')+'">'+pretty(d)+'<small>'+dow[new Date(d+'T00:00:00Z').getUTCDay()]+'</small></th>').join('');
   const body=chosen.map(row=>{
    const contact=calendarContact(state,row);
-   const meta=[row.noCourse?'Без курса':currentCtvName(state,row),row.treatmentType,row.courseName,phones?contact.phone:'',notes?contact.notes:''].filter(Boolean).join(' · ');
+   const meta=[row.noCourse?'Без курса':currentCtvName(state,row),row.treatmentType].filter(Boolean).join(' · ');
+   const contactCells=(phones?'<td class="print-phone">'+esc(contact.phone||'—')+'</td>':'')+
+    (notes?'<td class="print-notes">'+esc(contact.notes||'—')+'</td>':'');
    const machine=row.noCourse?'—':machineAt(row,state,part[0]);
    const cells=part.map(d=>{const cell=printCell(state,row,d,plans.get(row.id),today);return '<td class="'+cell.classes+'">'+esc(cell.text)+'</td>';}).join('');
-   return '<tr data-print-person="'+esc(row.personId)+'"><td class="print-person"><strong>'+esc(row.name)+'</strong><small>'+esc(meta)+'</small></td><td class="print-machine">'+esc(machine)+'</td>'+cells+'</tr>';
+   return '<tr data-print-person="'+esc(row.personId)+'"><td class="print-person"><strong>'+esc(row.name)+'</strong><small>'+esc(meta)+'</small></td><td class="print-machine">'+esc(machine)+'</td>'+contactCells+cells+'</tr>';
   }).join('');
-  sections.push('<section class="print-sheet"><h2>ЛУЧ · Расписание</h2><p>'+fullDate(part[0])+' — '+fullDate(part.at(-1))+' · '+ids.size+' пациентов</p><table><colgroup><col class="print-person-col"><col class="print-machine-col">'+part.map(()=>'<col>').join('')+'</colgroup><thead><tr><th>Пациент</th><th>Аппарат</th>'+headers+'</tr></thead><tbody>'+body+'</tbody></table><p class="print-legend">К — анализ крови; К✓ — направление выдано; ХТ — введение; ХТ× — отмена/не проведено; ✓ — подтверждено; * — учёт по календарю, не подтверждение; Ф — последняя плановая фракция; ТО — обслуживание; ! — поломка; ↗ — перевод. Плановое расписание, не лечебное назначение.</p></section>');
+  sections.push('<section class="print-sheet"><h2>ЛУЧ · Расписание</h2><p>'+fullDate(part[0])+' — '+fullDate(part.at(-1))+' · '+ids.size+' пациентов</p><table><colgroup><col class="print-person-col"><col class="print-machine-col">'+extraCols+part.map(()=>'<col>').join('')+'</colgroup><thead><tr><th>Пациент</th><th>Аппарат</th>'+extraHeads+headers+'</tr></thead><tbody>'+body+'</tbody></table><p class="print-legend">К — анализ крови; К✓ — направление выдано; ХТ — введение; ХТ× — отмена/не проведено; ✓ — подтверждено; * — учёт по календарю, не подтверждение; Ф — последняя плановая фракция; ТО — обслуживание; ! — поломка; ↗ — перевод. Плановое расписание, не лечебное назначение.</p></section>');
  }
- return '<div class="calendar-print-document'+(monochrome?' monochrome':'')+'">'+sections.join('')+'</div>';
+ return '<div class="calendar-print-document'+(monochrome?' monochrome':'')+(phones?' has-phone':'')+(notes?' has-notes':'')+'">'+sections.join('')+'</div>';
 }
 export function setupCalendarPrintUI({getState,getSort=()=> 'order',getFilter=()=>'',doc=document,win=window}){
  const el=id=>doc.getElementById(id);

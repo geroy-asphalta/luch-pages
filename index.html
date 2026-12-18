@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="./style.css?v=1.63">
 <link rel="stylesheet" href="./catalog-ui.css?v=3">
 <link rel="stylesheet" href="./theme-dark.css?v=5">
-<link rel="stylesheet" href="./glass-ui.css?v=74">
+<link rel="stylesheet" href="./glass-ui.css?v=75">
 <link rel="stylesheet" href="./mobile-week.css?v=23">
 <link rel="modulepreload" href="./patient-create-island.mjs?v=15">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -508,11 +508,11 @@
   <div class="print-search-row"><input id="print-search" type="search" placeholder="Поиск по ФИО или ID" aria-label="Поиск пациента"><select id="print-machine" aria-label="Фильтр списка по аппарату"><option value="">Все аппараты</option></select></div>
   <div class="print-quick"><button type="button" id="print-select-all">Выбрать показанных</button><button type="button" id="print-select-none">Снять выбор показанных</button></div>
   <div id="print-people" class="print-people"></div>
-  <div class="print-preferences"><label>Режим<select id="print-color"><option value="color">Цветная</option><option value="bw">Чёрно-белая</option></select></label><label><input id="print-notes" type="checkbox"> Примечания</label><label><input id="print-phones" type="checkbox"> Телефоны</label></div>
-  <small>А4 · альбомная · до 14 дней на листе. Выбор сохраняется при фильтрации списка.</small>
+  <div class="print-preferences"><label>Режим<select id="print-color"><option value="color">Цветная</option><option value="bw">Чёрно-белая</option></select></label><label><input id="print-notes" type="checkbox" checked> Примечания</label><label><input id="print-phones" type="checkbox" checked> Телефоны</label></div>
+  <small>А4 · альбомная · 10–14 дней на листе в зависимости от выбранных колонок. Выбор сохраняется при фильтрации списка.</small>
   <p id="print-error" role="status"></p><div id="print-preview" hidden></div>
  </div>
  <div class="calendar-print-actions"><button type="button" id="print-cancel">Отмена</button><button type="button" id="print-preview-open">Предпросмотр</button><button type="button" class="primary" id="print-confirm" disabled>Печать</button></div>
 </dialog>
-<script type="module" src="./app.mjs?v=1.148"></script>
+<script type="module" src="./app.mjs?v=1.149"></script>
 </body></html>
