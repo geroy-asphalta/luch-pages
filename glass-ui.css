@@ -2924,3 +2924,65 @@ html[data-theme="dark"] #patient-card-dialog .course-type-hlt{color:#eadbff;back
   border-color:ButtonText;
  }
 }
+
+/* Desktop calendar printing: local, read-only document, independent of screen grid. */
+@media(max-width:700px){#calendar-print-open{display:none!important}}
+#calendar-print-dialog{
+ width:min(660px,calc(100vw - 28px));max-width:calc(100vw - 28px);max-height:88dvh;
+ padding:20px;border:1px solid var(--glass-stroke);border-radius:20px;
+ background:var(--glass-floating);color:var(--clinical-ink);box-shadow:0 20px 70px #0003;
+}
+#calendar-print-dialog[open]{display:flex;flex-direction:column;gap:12px}
+#calendar-print-dialog::backdrop{background:#162b4029}
+.calendar-print-head,.calendar-print-actions,.print-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.calendar-print-head h2{margin:0 0 3px;font-size:19px}
+.calendar-print-head small,.calendar-print-scroll small{color:var(--clinical-subtle);font-size:12px}
+#calendar-print-dialog #print-close{width:36px;height:36px;border-radius:50%;font-size:20px;padding:0}
+.calendar-print-scroll{display:grid;gap:10px;overflow:auto;min-height:0}
+.print-date-row,.print-search-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.calendar-print-scroll label{font-size:12px;color:var(--clinical-subtle);display:flex;gap:5px;flex-direction:column}
+.calendar-print-scroll :is(input:not([type=checkbox]),select){width:100%;min-width:0;min-height:38px;border:1px solid var(--glass-stroke);border-radius:10px;padding:6px 9px;background:var(--glass-control);color:var(--clinical-ink);font:inherit}
+.print-quick,.print-preferences{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.print-quick button{font-size:12px;border-radius:999px;padding:6px 11px;background:var(--glass-control);color:var(--clinical-ink);border:1px solid var(--glass-stroke)}
+.print-people{max-height:240px;min-height:56px;overflow:auto;border-radius:13px;border:1px solid var(--glass-stroke)}
+.print-people label{display:flex;flex-direction:row;align-items:center;gap:10px;padding:9px 11px;color:var(--clinical-ink);border-bottom:1px solid var(--glass-stroke);font-size:13px;cursor:pointer}
+.print-people label:last-child{border-bottom:0}
+.print-people label small{display:block;margin-top:3px}
+.print-people input[type=checkbox],.print-preferences input[type=checkbox]{width:15px;height:15px;flex:none;margin:0}
+.print-preferences label{flex-direction:row;align-items:center;gap:6px}
+#print-error{font-size:12px;color:var(--clinical-subtle);margin:0;min-height:0}
+#print-error:empty{display:none}
+.calendar-print-actions{justify-content:flex-end;flex-wrap:wrap}
+.calendar-print-actions button{min-height:42px;border-radius:999px;padding:0 15px;font-size:12px;font-weight:650}
+#print-preview{overflow:auto;max-height:36vh;border:1px solid var(--glass-stroke);border-radius:12px;padding:10px;background:white;color:#1c2930}
+#print-preview[hidden],#calendar-print-output{display:none}
+.calendar-print-document{color:#1c2930;background:white;font:11px/1.35 Arial,sans-serif}
+.calendar-print-document h2{font-size:16px;margin:0 0 4px;color:#1c2930}
+.calendar-print-document p{margin:5px 0 8px;color:#1c2930}
+.calendar-print-document table{width:100%;table-layout:fixed;border-collapse:collapse;color:#1c2930;background:#fff}
+#print-preview table{min-width:800px}
+.calendar-print-document th,.calendar-print-document td{border:1px solid #aeb8bf;padding:4px 2px;text-align:center;white-space:pre-line;overflow-wrap:anywhere;vertical-align:middle;line-height:1.25;color:#1c2930;background:#fff}
+.calendar-print-document th{font-weight:700;background:#e8eef0}
+.calendar-print-document .print-person-col{width:19%}.calendar-print-document .print-machine-col{width:9%}
+.calendar-print-document .print-person{text-align:left;padding-left:4px}
+.calendar-print-document small{display:block;color:#34454e;font-size:9px}
+.calendar-print-document .rest{background:#e8e8e8}
+.calendar-print-document .lab{background:#f8e5eb}
+.calendar-print-document .chemo{background:#dceff5}
+.calendar-print-document .final{background:#d5eee0;font-weight:700}
+.calendar-print-document .skip,.calendar-print-document .breakdown{background:#eadfe1}
+.calendar-print-document .maintenance{background:#f2e4d3}
+.calendar-print-document.monochrome :is(th,td){background:#fff!important;color:#111!important}
+.calendar-print-document.monochrome .rest{background:#e8e8e8!important}
+.calendar-print-document .print-legend{font-size:9px}
+@page luch-calendar{size:A4 landscape;margin:8mm}
+@media print{
+ html:has(body.calendar-print-active),body.calendar-print-active{height:auto!important;min-height:0!important;overflow:visible!important;margin:0!important;padding:0!important;background:white!important}
+ body.calendar-print-active>*:not(#calendar-print-output){display:none!important}
+ body.calendar-print-active #calendar-print-output{display:block!important;position:static!important;width:auto!important;height:auto!important;overflow:visible!important;page:luch-calendar;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ #calendar-print-output .calendar-print-document{font-size:9pt}
+ #calendar-print-output .print-sheet+.print-sheet{break-before:page}
+ #calendar-print-output thead{display:table-header-group}
+ #calendar-print-output tr{break-inside:avoid}
+ #calendar-print-output .print-legend{break-inside:avoid}
+}

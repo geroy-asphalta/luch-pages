@@ -36,6 +36,7 @@ import {installImportedLabColors} from './demo-lab-colors.mjs?v=1';
 import {createFirebaseDemoSync} from './firebase-demo-state-ui.mjs?v=3';
 import {setupCourseStartRecovery} from './course-start-recovery-ui.mjs';
 import {setupDischargeTextReportUI} from './discharge-text-ui.mjs?v=8';
+import {setupCalendarPrintUI} from './calendar-print-ui.mjs?v=1';
 import {setupThemeUI} from './theme-ui.mjs';
 import {setupGlassUI,isGlassSuccessNotice} from './glass-ui.mjs?v=4';
 import {setupSidebarGlass} from './sidebar-glass.mjs?v=1';
@@ -80,6 +81,7 @@ let taskPanelOpen=false,taskShowCompleted=false,taskViewDate=localToday(),taskLa
 const save=()=>{state=reconcileChemoMakeupDraft(state,localToday()).state;state=captureTodayTaskHistoryDraft(state,localToday()).state;localStorage.setItem(store,JSON.stringify(state));cloudUI?.localChanged();};
 function notice(message){const t=el('toast');t.textContent=message;t.classList.toggle('glass-toast-success',isGlassSuccessNotice(message));t.classList.add('show');clearTimeout(notice.timer);notice.timer=setTimeout(()=>t.classList.remove('show'),2900);}
 const dischargeTextUI=setupDischargeTextReportUI({getState:()=>state,notice});
+setupCalendarPrintUI({getState:()=>state,getSort:()=>patientSort,getFilter:()=>filter});
 const cellKey=(id,date)=>id+'|'+date;
 const selectionItems=()=>[...selected].map(x=>{const [patientId,date]=x.split('|');return {patientId,date};});
 function buttonClick(kind){
