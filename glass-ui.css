@@ -2993,7 +2993,7 @@ html[data-theme="dark"] #calendar-print-dialog #print-confirm:not(:disabled):hov
 #print-preview{overflow:auto;max-height:36vh;border:1px solid var(--glass-stroke);border-radius:12px;padding:10px;background:white;color:#1c2930}
 #print-preview[hidden],#calendar-print-output{display:none}
 .calendar-print-document{color:#1c2930;background:white;font:11px/1.35 Arial,sans-serif}
-.calendar-print-document h2{font-size:16px;margin:0 0 4px;color:#1c2930}
+.calendar-print-document .print-sheet+.print-sheet{margin-top:12px}
 .calendar-print-document p{margin:5px 0 8px;color:#1c2930}
 .calendar-print-document table{width:100%;table-layout:fixed;border-collapse:collapse;color:#1c2930;background:#fff}
 #print-preview table{min-width:800px}
@@ -3022,7 +3022,7 @@ html[data-theme="dark"] #calendar-print-dialog #print-confirm:not(:disabled):hov
  body.calendar-print-active>*:not(#calendar-print-output){display:none!important}
  body.calendar-print-active #calendar-print-output{display:block!important;position:static!important;width:auto!important;height:auto!important;overflow:visible!important;page:luch-calendar;print-color-adjust:exact;-webkit-print-color-adjust:exact}
  #calendar-print-output .calendar-print-document{font-size:9pt}
- #calendar-print-output .print-sheet+.print-sheet{break-before:page}
+ #calendar-print-output .print-sheet+.print-sheet{break-before:page;margin-top:0}
  #calendar-print-output thead{display:table-header-group}
  #calendar-print-output tr{break-inside:avoid}
  #calendar-print-output .print-legend{break-inside:avoid}
