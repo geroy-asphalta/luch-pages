@@ -36,7 +36,7 @@ import {installImportedLabColors} from './demo-lab-colors.mjs?v=1';
 import {createFirebaseDemoSync} from './firebase-demo-state-ui.mjs?v=3';
 import {setupCourseStartRecovery} from './course-start-recovery-ui.mjs';
 import {setupDischargeTextReportUI} from './discharge-text-ui.mjs?v=8';
-import {setupCalendarPrintUI} from './calendar-print-ui.mjs?v=3';
+import {setupCalendarPrintUI} from './calendar-print-ui.mjs?v=4';
 import {setupThemeUI} from './theme-ui.mjs';
 import {setupGlassUI,isGlassSuccessNotice} from './glass-ui.mjs?v=4';
 import {setupSidebarGlass} from './sidebar-glass.mjs?v=1';

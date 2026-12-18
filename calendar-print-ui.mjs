@@ -50,6 +50,14 @@ export function buildPrintCalendar(state,rows,ids,{start,end,monochrome=false,no
  const dates=printDates(start,end),chosen=rows.filter(p=>ids.has(p.personId));
  if(!dates.length||!chosen.length)return '';
  const plans=new Map(chosen.map(p=>[p.id,p.noCourse?new Map():schedule(p,state,end)]));
+ // The legend follows only the printed roster. Keep the key if an actual
+ // printed chemotherapy event remains on a course whose type has changed.
+ const courseIds=new Set(chosen.filter(p=>!p.noCourse).map(p=>p.id));
+ const hasChemo=chosen.some(p=>!p.noCourse&&p.treatmentType==='ХЛТ')||
+  (state.events||[]).some(e=>courseIds.has(e.patientId)&&e.type==='chemo'&&
+   ['planned','administered','given','cancelled'].includes(e.status)&&e.date>=start&&e.date<=end);
+ const chemoLegend=hasChemo?'ХТ — введение; ХТ× — отмена/не проведено; ':'';
+
  // Keep the date cells legible even with extra contact columns. The
  // column widths are shared by preview and the physical print document.
  const daysPerSheet=notes&&phones?10:notes||phones?12:14;
@@ -68,7 +76,7 @@ export function buildPrintCalendar(state,rows,ids,{start,end,monochrome=false,no
    const cells=part.map(d=>{const cell=printCell(state,row,d,plans.get(row.id),today);return '<td class="'+cell.classes+'">'+esc(cell.text)+'</td>';}).join('');
    return '<tr data-print-person="'+esc(row.personId)+'"><td class="print-person"><strong>'+esc(row.name)+'</strong><small>'+esc(meta)+'</small></td>'+contactCells+cells+'</tr>';
   }).join('');
-  sections.push('<section class="print-sheet"><h2>ЛУЧ · Расписание</h2><p>'+fullDate(part[0])+' — '+fullDate(part.at(-1))+' · '+ids.size+' пациентов</p><table><colgroup><col class="print-person-col">'+extraCols+part.map(()=>'<col>').join('')+'</colgroup><thead><tr><th>Пациент</th>'+extraHeads+headers+'</tr></thead><tbody>'+body+'</tbody></table><p class="print-legend">К — анализ крови; К✓ — направление выдано; ХТ — введение; ХТ× — отмена/не проведено; ✓ — подтверждено; * — учёт по календарю, не подтверждение; Ф — последняя плановая фракция; ТО — обслуживание; ! — поломка; ↗ — перевод. Плановое расписание, не лечебное назначение.</p></section>');
+  sections.push('<section class="print-sheet"><h2>ЛУЧ · Расписание</h2><p>'+fullDate(part[0])+' — '+fullDate(part.at(-1))+' · '+ids.size+' пациентов</p><table><colgroup><col class="print-person-col">'+extraCols+part.map(()=>'<col>').join('')+'</colgroup><thead><tr><th>Пациент</th>'+extraHeads+headers+'</tr></thead><tbody>'+body+'</tbody></table><p class="print-legend">К — анализ крови; К✓ — направление выдано; '+chemoLegend+'✓ — подтверждено; * — учёт по календарю, не подтверждение; Ф — последняя плановая фракция; ТО — обслуживание; ! — поломка; ↗ — перевод. Плановое расписание, не лечебное назначение.</p></section>');
  }
  return '<div class="calendar-print-document'+(monochrome?' monochrome':'')+(phones?' has-phone':'')+(notes?' has-notes':'')+'">'+sections.join('')+'</div>';
 }
