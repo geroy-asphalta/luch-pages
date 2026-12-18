@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="./style.css?v=1.63">
 <link rel="stylesheet" href="./catalog-ui.css?v=3">
 <link rel="stylesheet" href="./theme-dark.css?v=5">
-<link rel="stylesheet" href="./glass-ui.css?v=76">
+<link rel="stylesheet" href="./glass-ui.css?v=77">
 <link rel="stylesheet" href="./mobile-week.css?v=23">
 <link rel="modulepreload" href="./patient-create-island.mjs?v=15">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -500,19 +500,19 @@
 </dialog>
 <div role="status" aria-live="polite" id="toast" class="toast"></div>
 <dialog id="calendar-print-dialog" class="calendar-print-dialog" aria-labelledby="calendar-print-title">
- <div class="calendar-print-head"><div><h2 id="calendar-print-title">Печать расписания</h2><small>Выбери пациентов и период</small></div><button id="print-close" type="button" aria-label="Закрыть">×</button></div>
+ <div class="calendar-print-head"><div><h2 id="calendar-print-title">Печать расписания</h2><small>Выбери пациентов и период</small></div><button id="print-close" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
  <div class="calendar-print-scroll">
   <div class="print-date-row"><label>С какой даты<input type="date" id="print-start"></label><label>По какую дату<input type="date" id="print-end"></label></div>
   <div class="print-quick"><button type="button" data-print-range="week">Эта неделя</button><button type="button" data-print-range="next">Следующая неделя</button><button type="button" data-print-range="month">Месяц</button></div>
   <div class="print-list-head"><strong>Пациенты</strong><small id="print-selection" aria-live="polite"></small></div>
   <div class="print-search-row"><input id="print-search" type="search" placeholder="Поиск по ФИО или ID" aria-label="Поиск пациента"><select id="print-machine" aria-label="Фильтр списка по аппарату"><option value="">Все аппараты</option></select></div>
-  <div class="print-quick"><button type="button" id="print-select-all">Выбрать показанных</button><button type="button" id="print-select-none">Снять выбор показанных</button></div>
+  <div class="print-quick print-quick--selection"><button type="button" id="print-select-all">Выбрать показанных</button><button type="button" id="print-select-none">Снять выбор показанных</button></div>
   <div id="print-people" class="print-people"></div>
   <div class="print-preferences"><label>Режим<select id="print-color"><option value="color">Цветная</option><option value="bw">Чёрно-белая</option></select></label><label><input id="print-notes" type="checkbox" checked> Примечания</label><label><input id="print-phones" type="checkbox" checked> Телефоны</label></div>
   <small>А4 · альбомная · 10–14 дней на листе в зависимости от выбранных колонок. Выбор сохраняется при фильтрации списка.</small>
   <p id="print-error" role="status"></p><div id="print-preview" hidden></div>
  </div>
- <div class="calendar-print-actions"><button type="button" id="print-cancel">Отмена</button><button type="button" id="print-preview-open">Предпросмотр</button><button type="button" class="primary" id="print-confirm" disabled>Печать</button></div>
+ <div class="calendar-print-actions"><button type="button" id="print-cancel">Отмена</button><button type="button" id="print-preview-open">Предпросмотр</button><button type="button" class="primary" id="print-confirm" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/><path d="M17 11h1"/></svg>Печать</button></div>
 </dialog>
 <script type="module" src="./app.mjs?v=1.150"></script>
 </body></html>

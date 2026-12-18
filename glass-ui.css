@@ -2937,13 +2937,47 @@ html[data-theme="dark"] #patient-card-dialog .course-type-hlt{color:#eadbff;back
 .calendar-print-head,.calendar-print-actions,.print-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .calendar-print-head h2{margin:0 0 3px;font-size:19px}
 .calendar-print-head small,.calendar-print-scroll small{color:var(--clinical-subtle);font-size:12px}
-#calendar-print-dialog #print-close{width:36px;height:36px;border-radius:50%;font-size:20px;padding:0}
+/* Match the shared desktop button geometry, including all interaction states. */
+#calendar-print-dialog button{
+ box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ min-height:var(--luch-button-height,42px);height:var(--luch-button-height,42px);
+ padding:0 var(--luch-button-padding,16px);border:1px solid var(--glass-stroke);
+ border-radius:var(--luch-button-radius,999px);font:inherit;font-size:12px;
+ font-weight:var(--luch-button-weight,650);line-height:1.3;text-align:center;white-space:nowrap;
+ background:linear-gradient(155deg,var(--glass-top),transparent 85%),var(--glass-control);
+ color:var(--clinical-ink);box-shadow:inset 0 1px 0 var(--glass-top);
+ transition:background-color 140ms,border-color 140ms,box-shadow 140ms,transform 120ms;
+}
+#calendar-print-dialog button:not(:disabled):hover{
+ background-color:var(--glass-control-hover);border-color:var(--glass-stroke-hover);
+}
+#calendar-print-dialog button:not(:disabled):active{transform:scale(.97)}
+#calendar-print-dialog button:focus-visible{outline:2px solid var(--glass-focus);outline-offset:2px}
+#calendar-print-dialog button:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}
+#calendar-print-dialog #print-close{
+ flex:0 0 42px;width:42px;height:42px;min-height:42px;padding:0;
+}
+#calendar-print-dialog button svg{width:17px;height:17px;flex:none}
+#calendar-print-dialog #print-close svg{width:19px;height:19px}
+#calendar-print-dialog #print-confirm{
+ background:#347c99;border-color:#347c99;color:#fff;box-shadow:none;
+}
+#calendar-print-dialog #print-confirm:not(:disabled):hover{background:#286d88;border-color:#286d88}
+html[data-theme="dark"] #calendar-print-dialog #print-confirm{background:#286d88;border-color:#478da5}
+html[data-theme="dark"] #calendar-print-dialog #print-confirm:not(:disabled):hover{background:#347c99}
+@media(prefers-reduced-motion:reduce){#calendar-print-dialog button{transition:none!important}#calendar-print-dialog button:active{transform:none!important}}
 .calendar-print-scroll{display:grid;gap:10px;overflow:auto;min-height:0}
 .print-date-row,.print-search-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .calendar-print-scroll label{font-size:12px;color:var(--clinical-subtle);display:flex;gap:5px;flex-direction:column}
 .calendar-print-scroll :is(input:not([type=checkbox]),select){width:100%;min-width:0;min-height:38px;border:1px solid var(--glass-stroke);border-radius:10px;padding:6px 9px;background:var(--glass-control);color:var(--clinical-ink);font:inherit}
 .print-quick,.print-preferences{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.print-quick button{font-size:12px;border-radius:999px;padding:6px 11px;background:var(--glass-control);color:var(--clinical-ink);border:1px solid var(--glass-stroke)}
+#calendar-print-dialog .print-quick button{flex:1 1 0;min-width:max-content}
+#calendar-print-dialog .print-quick--selection button{
+ flex:0 1 auto;background:transparent;border-color:transparent;box-shadow:none;
+}
+#calendar-print-dialog .print-quick--selection button:not(:disabled):hover{
+ background:var(--glass-control-hover);border-color:var(--glass-stroke);
+}
 .print-people{max-height:240px;min-height:56px;overflow:auto;border-radius:13px;border:1px solid var(--glass-stroke)}
 .print-people label{display:flex;flex-direction:row;align-items:center;gap:10px;padding:9px 11px;color:var(--clinical-ink);border-bottom:1px solid var(--glass-stroke);font-size:13px;cursor:pointer}
 .print-people label:last-child{border-bottom:0}
@@ -2952,8 +2986,10 @@ html[data-theme="dark"] #patient-card-dialog .course-type-hlt{color:#eadbff;back
 .print-preferences label{flex-direction:row;align-items:center;gap:6px}
 #print-error{font-size:12px;color:var(--clinical-subtle);margin:0;min-height:0}
 #print-error:empty{display:none}
-.calendar-print-actions{justify-content:flex-end;flex-wrap:wrap}
-.calendar-print-actions button{min-height:42px;border-radius:999px;padding:0 15px;font-size:12px;font-weight:650}
+.calendar-print-actions{justify-content:flex-end;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--glass-stroke)}
+#calendar-print-dialog .calendar-print-actions button{min-width:100px}
+#calendar-print-dialog #print-cancel{margin-right:auto}
+#calendar-print-dialog #print-confirm{min-width:116px}
 #print-preview{overflow:auto;max-height:36vh;border:1px solid var(--glass-stroke);border-radius:12px;padding:10px;background:white;color:#1c2930}
 #print-preview[hidden],#calendar-print-output{display:none}
 .calendar-print-document{color:#1c2930;background:white;font:11px/1.35 Arial,sans-serif}
